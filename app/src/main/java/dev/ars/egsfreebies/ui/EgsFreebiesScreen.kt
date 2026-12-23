@@ -36,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -62,6 +63,7 @@ import dev.ars.egsfreebies.data.Freebie
 import dev.ars.egsfreebies.data.IconVariant
 import dev.ars.egsfreebies.data.StoreId
 import dev.ars.egsfreebies.data.ThemeMode
+import dev.ars.egsfreebies.update.UpdateUiState
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.ZoneId
@@ -155,7 +157,11 @@ private val HumbleDiscountsCopy = SectionCopy(
 @Composable
 fun EgsFreebiesScreen(
     state: EgsUiState,
+    updateState: UpdateUiState,
     onRefresh: () -> Unit,
+    onCheckForUpdates: () -> Unit,
+    onDownloadUpdate: () -> Unit,
+    onCancelDownload: () -> Unit,
     onFreebieNotificationsChange: (Boolean) -> Unit,
     onDiscountNotificationsChange: (Boolean) -> Unit,
     onStoreNotificationsChange: (StoreId, Boolean) -> Unit,
@@ -180,13 +186,21 @@ fun EgsFreebiesScreen(
     var gogTabIndex by rememberSaveable { mutableIntStateOf(0) }
     var primeTabIndex by rememberSaveable { mutableIntStateOf(0) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
+    var showUpdateDialog by rememberSaveable { mutableStateOf(false) }
 
     BackHandler(enabled = showSettings) { showSettings = false }
+
+    LaunchedEffect(updateState.available) {
+        if (updateState.available == null) showUpdateDialog = false
+    }
 
     if (showSettings) {
         SettingsScreen(
             state = state,
+            updateState = updateState,
             onBack = { showSettings = false },
+            onCheckForUpdates = onCheckForUpdates,
+            onOpenUpdateDialog = { showUpdateDialog = true },
             onFreebieNotificationsChange = onFreebieNotificationsChange,
             onDiscountNotificationsChange = onDiscountNotificationsChange,
             onStoreNotificationsChange = onStoreNotificationsChange,
@@ -202,6 +216,14 @@ fun EgsFreebiesScreen(
             onCheckNow = onCheckNow,
             modifier = modifier,
         )
+        if (showUpdateDialog && updateState.available != null) {
+            UpdateDialog(
+                update = updateState,
+                onDismiss = { showUpdateDialog = false },
+                onDownload = onDownloadUpdate,
+                onCancelDownload = onCancelDownload,
+            )
+        }
         return
     }
 
@@ -259,6 +281,14 @@ fun EgsFreebiesScreen(
                 onRefresh = onRefresh,
                 onOpenSettings = { showSettings = true },
             )
+            if (updateState.available != null) {
+                UpdateAvailableBanner(
+                    update = updateState,
+                    onWhatNew = { showUpdateDialog = true },
+                    onDownload = onDownloadUpdate,
+                    onCancelDownload = onCancelDownload,
+                )
+            }
             StoreSwitcher(
                 selectedIndex = storeIndex,
                 onSelect = { storeIndex = it },
@@ -472,6 +502,15 @@ fun EgsFreebiesScreen(
                 }
             }
         }
+    }
+
+    if (showUpdateDialog && updateState.available != null) {
+        UpdateDialog(
+            update = updateState,
+            onDismiss = { showUpdateDialog = false },
+            onDownload = onDownloadUpdate,
+            onCancelDownload = onCancelDownload,
+        )
     }
 }
 

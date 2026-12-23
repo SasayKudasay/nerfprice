@@ -81,6 +81,7 @@ import dev.ars.egsfreebies.data.IconVariant
 import dev.ars.egsfreebies.data.Regions
 import dev.ars.egsfreebies.data.StoreId
 import dev.ars.egsfreebies.data.ThemeMode
+import dev.ars.egsfreebies.update.UpdateUiState
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -89,7 +90,10 @@ private enum class NotificationKind { FREEBIES, DISCOUNTS }
 @Composable
 fun SettingsScreen(
     state: EgsUiState,
+    updateState: UpdateUiState,
     onBack: () -> Unit,
+    onCheckForUpdates: () -> Unit,
+    onOpenUpdateDialog: () -> Unit,
     onFreebieNotificationsChange: (Boolean) -> Unit,
     onDiscountNotificationsChange: (Boolean) -> Unit,
     onStoreNotificationsChange: (StoreId, Boolean) -> Unit,
@@ -496,6 +500,22 @@ fun SettingsScreen(
                         )
                     }
                 }
+
+                // --- Обновление приложения ---
+                Spacer(Modifier.height(22.dp))
+                SettingsSectionTitle(title = "Обновление приложения")
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Приложение проверяет новые версии на GitHub Releases и может скачать APK для установки поверх текущей.",
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(12.dp))
+                UpdatesSettingsCard(
+                    update = updateState,
+                    onCheckUpdates = onCheckForUpdates,
+                    onOpenUpdateDialog = onOpenUpdateDialog,
+                )
 
                 Spacer(Modifier.height(16.dp))
                 HowItWorksCard(intervalHours = state.intervalHours)

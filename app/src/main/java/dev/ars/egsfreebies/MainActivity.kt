@@ -28,6 +28,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
+            val updateState by viewModel.updateState.collectAsStateWithLifecycle()
             val systemDark = isSystemInDarkTheme()
             val darkTheme = when (state.themeMode) {
                 ThemeMode.SYSTEM -> systemDark
@@ -47,7 +48,11 @@ class MainActivity : ComponentActivity() {
                 ) {
                     EgsFreebiesScreen(
                         state = state,
+                        updateState = updateState,
                         onRefresh = { viewModel.refresh() },
+                        onCheckForUpdates = viewModel::checkForUpdates,
+                        onDownloadUpdate = viewModel::downloadUpdate,
+                        onCancelDownload = viewModel::cancelDownload,
                         onFreebieNotificationsChange = viewModel::setFreebieNotifications,
                         onDiscountNotificationsChange = viewModel::setDiscountNotifications,
                         onStoreNotificationsChange = viewModel::setStoreNotifications,

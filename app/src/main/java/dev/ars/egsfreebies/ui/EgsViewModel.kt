@@ -1,6 +1,7 @@
 package dev.ars.egsfreebies.ui
 
 import android.app.Application
+import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.ars.egsfreebies.data.Currencies
@@ -18,6 +19,12 @@ import dev.ars.egsfreebies.data.StoresRepository
 import dev.ars.egsfreebies.data.ThemeMode
 import dev.ars.egsfreebies.data.IconVariant
 import dev.ars.egsfreebies.notifications.NotificationScheduler
+import dev.ars.egsfreebies.update.AppVersion
+import dev.ars.egsfreebies.update.UpdateInstaller
+import dev.ars.egsfreebies.update.UpdateRepository
+import dev.ars.egsfreebies.update.UpdateUiState
+import dev.ars.egsfreebies.update.describeDownloadError
+import dev.ars.egsfreebies.update.describeUpdateError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +32,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 import java.time.Instant
 import java.util.Locale
 
@@ -78,10 +86,19 @@ class EgsViewModel(application: Application) : AndroidViewModel(application) {
     private val settings = SettingsStore(application)
     private val _state = MutableStateFlow(EgsUiState())
     val state: StateFlow<EgsUiState> = _state.asStateFlow()
+    private val _updateState = MutableStateFlow(UpdateUiState())
+    val updateState: StateFlow<UpdateUiState> = _updateState.asStateFlow()
     private var refreshJob: Job? = null
     private var refreshGeneration = 0
+    private var updateCheckJob: Job? = null
+    private var updateDownloadJob: Job? = null
 
     init {
+        val versionInfo = readVersionInfo()
+        _updateState.value = UpdateUiState(
+            currentVersion = versionInfo.versionName,
+            currentVersionCode = versionInfo.versionCode,
+        )
         _state.update {
             it.copy(
                 regionOverride = settings.regionOverride,
@@ -104,6 +121,7 @@ class EgsViewModel(application: Application) : AndroidViewModel(application) {
             _state.update { it.copy(autoCountryCode = auto) }
         }
         refresh()
+        startUpdateCheck(manual = false)
     }
 
     fun refreshIfStale() {
@@ -316,6 +334,88 @@ class EgsViewModel(application: Application) : AndroidViewModel(application) {
         NotificationScheduler.checkNow(getApplication())
     }
 
+    fun checkForUpdates() {
+        startUpdateCheck(manual = true)
+    }
+
+    private fun startUpdateCheck(manual: Boolean) {
+        if (updateCheckJob?.isActive == true) return
+        if (updateDownloadJob?.isActive == true) return
+        updateCheckJob = viewModelScope.launch {
+            _updateState.update { it.copy(checking = true, checkError = null) }
+            try {
+                val app = getApplication<Application>()
+                val release = UpdateRepository.fetchLatest()
+                val current = _updateState.value.currentVersion
+                val newer = AppVersion.isNewer(release.version, current)
+                val now = System.currentTimeMillis()
+                if (newer) {
+                    val existing = UpdateRepository.findDownloadedApk(app, release)
+                    UpdateInstaller.cleanupDownloads(app, keep = existing?.file)
+                    _updateState.update { old ->
+                        old.copy(
+                            checking = false,
+                            checked = true,
+                            lastCheckedAtMillis = now,
+                            available = release,
+                            checkError = null,
+                            downloadedFile = existing?.file,
+                            checksumVerified = existing?.checksumVerified ?: false,
+                            downloadedBytes = existing?.file?.length() ?: 0L,
+                            totalBytes = release.apkSize ?: existing?.file?.length(),
+                            downloadError = null,
+                        )
+                    }
+                } else {
+                    UpdateInstaller.cleanupDownloads(app, keep = null)
+                    _updateState.update { old ->
+                        old.copy(
+                            checking = false,
+                            checked = true,
+                            lastCheckedAtMillis = now,
+                            available = null,
+                            checkError = null,
+                            downloadedFile = null,
+                            checksumVerified = false,
+                            downloadedBytes = 0L,
+                            totalBytes = null,
+                            downloadError = null,
+                        )
+                    }
+                }
+            } catch (e: CancellationException) {
+                _updateState.update { it.copy(checking = false) }
+                throw e
+            } catch (e: Exception) {
+                _updateState.update { old ->
+                    old.copy(
+                        checking = false,
+                        checkError = if (manual) describeUpdateError(e) else old.checkError,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun readVersionInfo(): VersionInfo {
+        val app = getApplication<Application>()
+        return try {
+            val info = app.packageManager.getPackageInfo(app.packageName, 0)
+            val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                info.longVersionCode
+            } else {
+                @Suppress("DEPRECATION")
+                info.versionCode.toLong()
+            }
+            VersionInfo(
+                versionName = info.versionName?.trim()?.takeIf { it.isNotEmpty() } ?: "—",
+                versionCode = versionCode,
+            )
+        } catch (_: Exception) {
+            VersionInfo("—", 0L)
+        }
+    }
+
     private fun rescheduleEndingReminders() {
         val current = _state.value
         if (!current.freebieNotificationsEnabled) return
@@ -325,6 +425,94 @@ class EgsViewModel(application: Application) : AndroidViewModel(application) {
             fromWorker = false,
         )
     }
+
+    fun downloadUpdate() {
+        val current = _updateState.value
+        val release = current.available ?: return
+        if (updateDownloadJob?.isActive == true) return
+        if (current.downloadedFile?.isFile == true) return
+        val app = getApplication<Application>()
+        val target = UpdateInstaller.apkFile(app, release)
+        updateDownloadJob = viewModelScope.launch {
+            _updateState.update { old ->
+                if (old.available?.version != release.version) return@update old
+                old.copy(
+                    downloading = true,
+                    downloadedBytes = 0L,
+                    totalBytes = release.apkSize,
+                    downloadedFile = null,
+                    checksumVerified = false,
+                    downloadError = null,
+                )
+            }
+            try {
+                val verified = UpdateRepository.downloadApk(release, target) { downloaded, total ->
+                    _updateState.update { old ->
+                        if (old.available?.version == release.version && old.downloading) {
+                            old.copy(
+                                downloadedBytes = downloaded,
+                                totalBytes = total ?: old.totalBytes,
+                            )
+                        } else {
+                            old
+                        }
+                    }
+                }
+                _updateState.update { old ->
+                    if (old.available?.version != release.version) return@update old
+                    old.copy(
+                        downloading = false,
+                        downloadedFile = target,
+                        downloadedBytes = target.length(),
+                        totalBytes = release.apkSize ?: target.length(),
+                        checksumVerified = verified,
+                        downloadError = null,
+                    )
+                }
+            } catch (e: CancellationException) {
+                deleteDownloadFiles(target)
+                _updateState.update { old ->
+                    if (old.available?.version != release.version) return@update old
+                    old.copy(
+                        downloading = false,
+                        downloadedFile = null,
+                        downloadedBytes = 0L,
+                        totalBytes = release.apkSize,
+                        checksumVerified = false,
+                        downloadError = null,
+                    )
+                }
+                throw e
+            } catch (e: Exception) {
+                deleteDownloadFiles(target)
+                _updateState.update { old ->
+                    if (old.available?.version != release.version) return@update old
+                    old.copy(
+                        downloading = false,
+                        downloadedFile = null,
+                        downloadedBytes = 0L,
+                        totalBytes = release.apkSize,
+                        checksumVerified = false,
+                        downloadError = describeDownloadError(e),
+                    )
+                }
+            }
+        }
+    }
+
+    fun cancelDownload() {
+        updateDownloadJob?.cancel()
+    }
+
+    private fun deleteDownloadFiles(target: File) {
+        target.delete()
+        target.parentFile?.let { File(it, target.name + ".part").delete() }
+    }
+
+    private data class VersionInfo(
+        val versionName: String,
+        val versionCode: Long,
+    )
 
     companion object {
         private const val STALE_AFTER_MS = 5 * 60 * 1000L
