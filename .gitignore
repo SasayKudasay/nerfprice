@@ -1,0 +1,18 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+.kotlin/
+
+# Подпись и секреты — не коммитить
+keystore/
+keystore.properties
+*.jks
+*.keystore
+
+# Локальные артефакты сборки (APK публикуется в GitHub Releases)
+NerfPrice.apk
+NerfPrice-unsigned.apk
+egs-freebies-android.apk
