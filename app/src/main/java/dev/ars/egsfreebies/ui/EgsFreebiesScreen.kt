@@ -22,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -33,6 +34,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -45,23 +47,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.ars.egsfreebies.R
-import dev.ars.egsfreebies.data.EpicDiscount
+import dev.ars.egsfreebies.data.Deal
 import dev.ars.egsfreebies.data.Freebie
-import dev.ars.egsfreebies.data.SteamItem
+import dev.ars.egsfreebies.data.IconVariant
+import dev.ars.egsfreebies.data.StoreId
+import dev.ars.egsfreebies.data.ThemeMode
 import kotlinx.coroutines.launch
-
-private enum class Store(val label: String) {
-    EPIC("Epic Games"),
-    STEAM("Steam"),
-}
+import java.time.LocalDate
+import java.time.ZoneId
+import java.util.Locale
 
 private data class SubTab(val label: String, val count: Int)
 
@@ -72,23 +76,29 @@ private data class SectionCopy(
     val emptyBody: String,
 )
 
+private enum class DealSort(val key: String, val label: String) {
+    DISCOUNT("discount", "По скидке"),
+    PRICE("price", "По цене"),
+    NAME("name", "По названию"),
+}
+
 private val EpicCurrentCopy = SectionCopy(
     introTitle = "Бесплатно сейчас",
     introSubtitle = "Успейте добавить игры в библиотеку, пока идёт раздача.",
     emptyTitle = "Сейчас бесплатных игр Epic нет",
-    emptyBody = "Загляните во вкладку «Скоро» или «Скидки» — там может быть что-то интересное.",
+    emptyBody = "Загляните во вкладку «Скоро», «Календарь» или «Скидки» — там может быть что-то интересное.",
 )
 
 private val EpicUpcomingCopy = SectionCopy(
     introTitle = "Скоро бесплатно",
-    introSubtitle = "Игры, которые станут бесплатными в Epic Games Store.",
+    introSubtitle = "Игры, которые станут бесплатными в Epic Games Store. Старт раздачи можно добавить в календарь.",
     emptyTitle = "Будущих раздач Epic пока не объявлено",
     emptyBody = "Epic обычно анонсирует следующую игру ближе к концу текущей раздачи.",
 )
 
 private val EpicDiscountsCopy = SectionCopy(
     introTitle = "Лучшие скидки Epic",
-    introSubtitle = "Топ-30 предложений Epic Games Store · цены вашего региона",
+    introSubtitle = "Топ-30 предложений Epic Games Store · цены для выбранного региона",
     emptyTitle = "Скидок Epic сейчас нет",
     emptyBody = "Попробуйте обновить данные позже — возможно, скидки уже появились.",
 )
@@ -102,8 +112,43 @@ private val SteamFreeCopy = SectionCopy(
 
 private val SteamDiscountsCopy = SectionCopy(
     introTitle = "Лучшие скидки Steam",
-    introSubtitle = "Топ-30 предложений Steam · цены вашего региона",
+    introSubtitle = "Топ-30 предложений Steam · цены для выбранного региона",
     emptyTitle = "Скидок Steam сейчас нет",
+    emptyBody = "Попробуйте обновить данные позже — возможно, скидки уже появились.",
+)
+
+private val GogFreeCopy = SectionCopy(
+    introTitle = "Бесплатные игры GOG",
+    introSubtitle = "Игры каталога GOG, которые можно забрать бесплатно. Это постоянные бесплатные игры, а не временные раздачи.",
+    emptyTitle = "Бесплатных игр в каталоге GOG не найдено",
+    emptyBody = "Попробуйте обновить данные позже или выберите другой регион в настройках.",
+)
+
+private val GogDiscountsCopy = SectionCopy(
+    introTitle = "Лучшие скидки GOG",
+    introSubtitle = "Топ-30 предложений GOG · цены для выбранного региона",
+    emptyTitle = "Скидок GOG сейчас нет",
+    emptyBody = "Попробуйте обновить данные позже — возможно, скидки уже появились.",
+)
+
+private val PrimeCurrentCopy = SectionCopy(
+    introTitle = "Бесплатно с Prime",
+    introSubtitle = "Игры, которые можно забрать бесплатно с подпиской Amazon Prime. Без подписки они недоступны.",
+    emptyTitle = "Сейчас бесплатных игр Prime Gaming нет",
+    emptyBody = "Загляните во вкладку «Скоро» или обновите данные позже.",
+)
+
+private val PrimeUpcomingCopy = SectionCopy(
+    introTitle = "Скоро бесплатно с Prime",
+    introSubtitle = "Игры, которые станут доступны подписчикам Prime Gaming. Старт можно добавить в календарь.",
+    emptyTitle = "Будущих раздач Prime Gaming пока не объявлено",
+    emptyBody = "Amazon обычно анонсирует новые игры ближе к концу текущих раздач.",
+)
+
+private val HumbleDiscountsCopy = SectionCopy(
+    introTitle = "Лучшие скидки Humble Bundle",
+    introSubtitle = "Топ-30 предложений витрины Humble Bundle. Цены витрины обычно в USD и не зависят от выбранного региона; при выбранной валюте пересчитываются по курсу (≈).",
+    emptyTitle = "Скидок Humble Bundle сейчас нет",
     emptyBody = "Попробуйте обновить данные позже — возможно, скидки уже появились.",
 )
 
@@ -113,6 +158,17 @@ fun EgsFreebiesScreen(
     onRefresh: () -> Unit,
     onFreebieNotificationsChange: (Boolean) -> Unit,
     onDiscountNotificationsChange: (Boolean) -> Unit,
+    onStoreNotificationsChange: (StoreId, Boolean) -> Unit,
+    onRegionChange: (String?) -> Unit,
+    onCurrencyChange: (String?) -> Unit,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    onIconVariantChange: (IconVariant) -> Unit,
+    onCompactModeChange: (Boolean) -> Unit,
+    onIntervalChange: (Int) -> Unit,
+    onQuietHoursEnabledChange: (Boolean) -> Unit,
+    onQuietStartChange: (Int) -> Unit,
+    onQuietEndChange: (Int) -> Unit,
+    onCheckNow: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -121,43 +177,62 @@ fun EgsFreebiesScreen(
     var storeIndex by rememberSaveable { mutableIntStateOf(0) }
     var epicTabIndex by rememberSaveable { mutableIntStateOf(0) }
     var steamTabIndex by rememberSaveable { mutableIntStateOf(0) }
+    var gogTabIndex by rememberSaveable { mutableIntStateOf(0) }
+    var primeTabIndex by rememberSaveable { mutableIntStateOf(0) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
 
     BackHandler(enabled = showSettings) { showSettings = false }
 
     if (showSettings) {
         SettingsScreen(
-            freebieNotificationsEnabled = state.freebieNotificationsEnabled,
-            discountNotificationsEnabled = state.discountNotificationsEnabled,
+            state = state,
             onBack = { showSettings = false },
             onFreebieNotificationsChange = onFreebieNotificationsChange,
             onDiscountNotificationsChange = onDiscountNotificationsChange,
+            onStoreNotificationsChange = onStoreNotificationsChange,
+            onRegionChange = onRegionChange,
+            onCurrencyChange = onCurrencyChange,
+            onThemeModeChange = onThemeModeChange,
+            onIconVariantChange = onIconVariantChange,
+            onCompactModeChange = onCompactModeChange,
+            onIntervalChange = onIntervalChange,
+            onQuietHoursEnabledChange = onQuietHoursEnabledChange,
+            onQuietStartChange = onQuietStartChange,
+            onQuietEndChange = onQuietEndChange,
+            onCheckNow = onCheckNow,
             modifier = modifier,
         )
         return
     }
 
-    fun showOpenError(message: String) {
+    fun showSnack(message: String) {
         scope.launch {
             snackbarHostState.currentSnackbarData?.dismiss()
             snackbarHostState.showSnackbar(message = message, duration = SnackbarDuration.Short)
         }
     }
 
-    fun openEpic(url: String) {
-        if (!LinkOpener.openEpic(context, url)) {
-            showOpenError("Не удалось открыть Epic Games Store. Проверьте, что установлен браузер.")
+    fun openDeal(deal: Deal) {
+        if (!LinkOpener.openDeal(context, deal)) {
+            showSnack("Не удалось открыть ссылку. Проверьте, что установлен браузер.")
         }
     }
 
-    fun openSteam(item: SteamItem) {
-        if (!LinkOpener.openSteam(context, item.appId, item.url)) {
-            showOpenError("Не удалось открыть Steam. Проверьте, что установлен браузер или приложение Steam.")
+    fun openFreebie(item: Freebie) {
+        if (!LinkOpener.openWeb(context, item.url)) {
+            showSnack("Не удалось открыть ${item.store.label}. Проверьте, что установлен браузер.")
+        }
+    }
+
+    fun addToCalendar(item: Freebie) {
+        if (!CalendarAdder.add(context, item)) {
+            showSnack("Не удалось открыть календарь. Проверьте, что установлено приложение календаря.")
         }
     }
 
     val busy = !state.loaded || state.refreshing
-    val store = if (storeIndex == 0) Store.EPIC else Store.STEAM
+    val store = StoreId.entries[storeIndex.coerceIn(StoreId.entries.indices)]
+    val compact = state.compactMode
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -188,26 +263,51 @@ fun EgsFreebiesScreen(
                 selectedIndex = storeIndex,
                 onSelect = { storeIndex = it },
             )
-            if (store == Store.EPIC) {
-                val tabs = listOf(
-                    SubTab("Сейчас", state.current.size),
-                    SubTab("Скоро", state.upcoming.size),
-                    SubTab("Скидки", state.epicDiscounts.size),
-                )
-                SubTabRow(
-                    tabs = tabs,
+            when (store) {
+                StoreId.EPIC -> SubTabRow(
+                    tabs = listOf(
+                        SubTab("Сейчас", state.current.size),
+                        SubTab("Скоро", state.upcoming.size),
+                        SubTab("Календарь", state.upcoming.size + state.primeUpcoming.size),
+                        SubTab("Скидки", state.epicDiscounts.size),
+                    ),
                     selectedIndex = epicTabIndex,
                     onSelect = { epicTabIndex = it },
                 )
-            } else {
-                val tabs = listOf(
-                    SubTab("Раздачи", state.steamFree.size),
-                    SubTab("Скидки", state.steamDiscounts.size),
-                )
-                SubTabRow(
-                    tabs = tabs,
+
+                StoreId.STEAM -> SubTabRow(
+                    tabs = listOf(
+                        SubTab("Раздачи", state.steamFree.size),
+                        SubTab("Скидки", state.steamDiscounts.size),
+                    ),
                     selectedIndex = steamTabIndex,
                     onSelect = { steamTabIndex = it },
+                )
+
+                StoreId.GOG -> SubTabRow(
+                    tabs = listOf(
+                        SubTab("Бесплатно", state.gogFree.size),
+                        SubTab("Скидки", state.gogDiscounts.size),
+                    ),
+                    selectedIndex = gogTabIndex,
+                    onSelect = { gogTabIndex = it },
+                )
+
+                StoreId.PRIME -> SubTabRow(
+                    tabs = listOf(
+                        SubTab("Сейчас", state.primeCurrent.size),
+                        SubTab("Скоро", state.primeUpcoming.size),
+                    ),
+                    selectedIndex = primeTabIndex,
+                    onSelect = { primeTabIndex = it },
+                )
+
+                StoreId.HUMBLE -> SubTabRow(
+                    tabs = listOf(
+                        SubTab("Скидки", state.humbleDiscounts.size),
+                    ),
+                    selectedIndex = 0,
+                    onSelect = {},
                 )
             }
             RefreshProgress(visible = state.loaded && state.refreshing)
@@ -221,54 +321,152 @@ fun EgsFreebiesScreen(
                 when {
                     !state.loaded -> LoadingState(Modifier.fillMaxSize())
 
-                    store == Store.EPIC && epicTabIndex == 0 -> FreebiesSection(
+                    store == StoreId.EPIC && epicTabIndex == 0 -> FreebiesSection(
                         items = state.current,
                         isCurrent = true,
                         error = state.epicFreebiesError,
                         refreshing = state.refreshing,
                         copy = EpicCurrentCopy,
+                        compact = compact,
                         onRefresh = onRefresh,
-                        onOpen = { openEpic(it.url) },
+                        onOpen = { openFreebie(it) },
+                        onAddToCalendar = { addToCalendar(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
 
-                    store == Store.EPIC && epicTabIndex == 1 -> FreebiesSection(
+                    store == StoreId.EPIC && epicTabIndex == 1 -> FreebiesSection(
                         items = state.upcoming,
                         isCurrent = false,
                         error = state.epicFreebiesError,
                         refreshing = state.refreshing,
                         copy = EpicUpcomingCopy,
+                        compact = compact,
                         onRefresh = onRefresh,
-                        onOpen = { openEpic(it.url) },
+                        onOpen = { openFreebie(it) },
+                        onAddToCalendar = { addToCalendar(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
 
-                    store == Store.EPIC -> EpicDiscountsSection(
+                    store == StoreId.EPIC && epicTabIndex == 2 -> CalendarSection(
+                        epicUpcoming = state.upcoming,
+                        primeUpcoming = state.primeUpcoming,
+                        epicError = state.epicFreebiesError,
+                        primeError = state.primeFreebiesError,
+                        refreshing = state.refreshing,
+                        compact = compact,
+                        onRefresh = onRefresh,
+                        onOpen = { openFreebie(it) },
+                        onAddToCalendar = { addToCalendar(it) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+
+                    store == StoreId.EPIC -> DealsSection(
+                        sectionKey = "epic_discounts",
                         items = state.epicDiscounts,
                         error = state.epicDiscountsError,
                         refreshing = state.refreshing,
+                        copy = EpicDiscountsCopy,
+                        priceNotice = state.conversionNotice,
+                        showFilters = true,
+                        compact = compact,
                         onRefresh = onRefresh,
-                        onOpen = { openEpic(it.url) },
+                        onOpen = { openDeal(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
 
-                    steamTabIndex == 0 -> SteamSection(
+                    store == StoreId.STEAM && steamTabIndex == 0 -> DealsSection(
+                        sectionKey = "steam_free",
                         items = state.steamFree,
                         error = state.steamFreeError,
                         refreshing = state.refreshing,
                         copy = SteamFreeCopy,
+                        priceNotice = state.conversionNotice,
+                        showFilters = false,
+                        compact = compact,
                         onRefresh = onRefresh,
-                        onOpen = { openSteam(it) },
+                        onOpen = { openDeal(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
 
-                    else -> SteamSection(
+                    store == StoreId.STEAM -> DealsSection(
+                        sectionKey = "steam_discounts",
                         items = state.steamDiscounts,
                         error = state.steamDiscountsError,
                         refreshing = state.refreshing,
                         copy = SteamDiscountsCopy,
+                        priceNotice = state.conversionNotice,
+                        showFilters = true,
+                        compact = compact,
                         onRefresh = onRefresh,
-                        onOpen = { openSteam(it) },
+                        onOpen = { openDeal(it) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+
+                    store == StoreId.GOG && gogTabIndex == 0 -> DealsSection(
+                        sectionKey = "gog_free",
+                        items = state.gogFree,
+                        error = state.gogFreeError,
+                        refreshing = state.refreshing,
+                        copy = GogFreeCopy,
+                        priceNotice = state.conversionNotice,
+                        showFilters = false,
+                        compact = compact,
+                        onRefresh = onRefresh,
+                        onOpen = { openDeal(it) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+
+                    store == StoreId.GOG -> DealsSection(
+                        sectionKey = "gog_discounts",
+                        items = state.gogDiscounts,
+                        error = state.gogDiscountsError,
+                        refreshing = state.refreshing,
+                        copy = GogDiscountsCopy,
+                        priceNotice = state.conversionNotice,
+                        showFilters = true,
+                        compact = compact,
+                        onRefresh = onRefresh,
+                        onOpen = { openDeal(it) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+
+                    store == StoreId.PRIME && primeTabIndex == 0 -> FreebiesSection(
+                        items = state.primeCurrent,
+                        isCurrent = true,
+                        error = state.primeFreebiesError,
+                        refreshing = state.refreshing,
+                        copy = PrimeCurrentCopy,
+                        compact = compact,
+                        onRefresh = onRefresh,
+                        onOpen = { openFreebie(it) },
+                        onAddToCalendar = { addToCalendar(it) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+
+                    store == StoreId.PRIME -> FreebiesSection(
+                        items = state.primeUpcoming,
+                        isCurrent = false,
+                        error = state.primeFreebiesError,
+                        refreshing = state.refreshing,
+                        copy = PrimeUpcomingCopy,
+                        compact = compact,
+                        onRefresh = onRefresh,
+                        onOpen = { openFreebie(it) },
+                        onAddToCalendar = { addToCalendar(it) },
+                        modifier = Modifier.fillMaxSize(),
+                    )
+
+                    else -> DealsSection(
+                        sectionKey = "humble_discounts",
+                        items = state.humbleDiscounts,
+                        error = state.humbleDiscountsError,
+                        refreshing = state.refreshing,
+                        copy = HumbleDiscountsCopy,
+                        priceNotice = state.conversionNotice,
+                        showFilters = true,
+                        compact = compact,
+                        onRefresh = onRefresh,
+                        onOpen = { openDeal(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -286,13 +484,20 @@ private fun Header(
 ) {
     val subtitle = when {
         !state.loaded -> "Загружаем раздачи и скидки…"
-        state.updatedText != null -> "Обновлено ${state.updatedText}"
-        else -> "Раздачи и скидки Epic Games и Steam"
+        else -> buildString {
+            state.updatedText?.let { append("Обновлено ").append(it) }
+            state.region?.let { region ->
+                if (isNotEmpty()) append(" · ")
+                append(region.name).append(" · ")
+                append(state.currencyOverride ?: "валюта магазинов")
+            }
+            if (isEmpty()) append("Раздачи и скидки пяти магазинов")
+        }
     }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 8.dp),
+            .padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -321,9 +526,9 @@ private fun Header(
             Spacer(Modifier.height(1.dp))
             Text(
                 text = subtitle,
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, lineHeight = 14.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }
@@ -374,74 +579,51 @@ private fun StoreSwitcher(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
 ) {
-    val extra = LocalEgsExtraColors.current
-    Surface(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
+            .horizontalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 4.dp),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            StoreSegment(
-                label = Store.EPIC.label,
-                dotColor = extra.epic,
-                selected = selectedIndex == 0,
-                onClick = { onSelect(0) },
-                modifier = Modifier.weight(1f),
-            )
-            StoreSegment(
-                label = Store.STEAM.label,
-                dotColor = extra.steam,
-                selected = selectedIndex == 1,
-                onClick = { onSelect(1) },
-                modifier = Modifier.weight(1f),
-            )
-        }
-    }
-}
-
-@Composable
-private fun StoreSegment(
-    label: String,
-    dotColor: Color,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val shape = RoundedCornerShape(12.dp)
-    val foreground = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-    Surface(
-        modifier = modifier
-            .clip(shape)
-            .selectable(selected = selected, onClick = onClick, role = Role.Tab),
-        shape = shape,
-        color = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-        contentColor = foreground,
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 11.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
+        StoreId.entries.forEachIndexed { index, store ->
+            val selected = index == selectedIndex
+            val shape = RoundedCornerShape(50)
+            val content = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+            Surface(
                 modifier = Modifier
-                    .size(8.dp)
-                    .clip(CircleShape)
-                    .background(if (selected) foreground else dotColor),
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge.copy(
-                    fontSize = 15.sp,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                    .clip(shape)
+                    .selectable(selected = selected, onClick = { onSelect(index) }, role = Role.Tab),
+                shape = shape,
+                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                contentColor = content,
+                border = BorderStroke(
+                    1.dp,
+                    if (selected) Color.Transparent else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
                 ),
-                maxLines = 1,
-            )
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .clip(CircleShape)
+                            .background(if (selected) content else storeColor(store)),
+                    )
+                    Spacer(Modifier.width(7.dp))
+                    Text(
+                        text = store.shortLabel,
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontSize = 14.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        ),
+                        maxLines = 1,
+                    )
+                }
+            }
         }
     }
 }
@@ -531,8 +713,10 @@ private fun FreebiesSection(
     error: String?,
     refreshing: Boolean,
     copy: SectionCopy,
+    compact: Boolean,
     onRefresh: () -> Unit,
     onOpen: (Freebie) -> Unit,
+    onAddToCalendar: (Freebie) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when {
@@ -554,7 +738,7 @@ private fun FreebiesSection(
         else -> LazyColumn(
             modifier = modifier,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp),
         ) {
             item(key = "intro") {
                 ListIntro(title = copy.introTitle, subtitle = copy.introSubtitle)
@@ -566,38 +750,65 @@ private fun FreebiesSection(
             }
             items(
                 items = items,
-                key = { "${it.kind}|${it.id}|${it.start}" },
+                key = { "${it.store.key}|${it.kind}|${it.id}|${it.start}" },
             ) { item ->
                 FreebieCard(
                     item = item,
                     isCurrent = isCurrent,
+                    compact = compact,
                     onOpen = { onOpen(item) },
+                    onAddToCalendar = if (isCurrent) null else ({ onAddToCalendar(item) }),
                 )
             }
         }
     }
 }
 
+private val headerMonths = arrayOf(
+    "января", "февраля", "марта", "апреля", "мая", "июня",
+    "июля", "августа", "сентября", "октября", "ноября", "декабря",
+)
+
 @Composable
-private fun EpicDiscountsSection(
-    items: List<EpicDiscount>,
-    error: String?,
+private fun CalendarSection(
+    epicUpcoming: List<Freebie>,
+    primeUpcoming: List<Freebie>,
+    epicError: String?,
+    primeError: String?,
     refreshing: Boolean,
+    compact: Boolean,
     onRefresh: () -> Unit,
-    onOpen: (EpicDiscount) -> Unit,
+    onOpen: (Freebie) -> Unit,
+    onAddToCalendar: (Freebie) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val zone = remember { ZoneId.systemDefault() }
+    val items = remember(epicUpcoming, primeUpcoming) {
+        (epicUpcoming + primeUpcoming).sortedWith(
+            compareBy<Freebie> { it.start }.thenBy { it.title.lowercase(Locale.ROOT) },
+        )
+    }
+    val grouped = remember(items) {
+        items.groupBy { it.start.atZone(zone).toLocalDate() }.toList().sortedBy { it.first }
+    }
+    val errorText = buildString {
+        epicError?.let { append("Epic Games: ").append(it) }
+        primeError?.let {
+            if (isNotEmpty()) append(' ')
+            append("Prime Gaming: ").append(it)
+        }
+    }
     when {
-        items.isEmpty() && error != null -> ErrorState(
-            message = error,
+        items.isEmpty() && errorText.isNotEmpty() -> ErrorState(
+            message = errorText,
             refreshing = refreshing,
             onRetry = onRefresh,
             modifier = modifier,
         )
 
         items.isEmpty() -> EmptyState(
-            title = EpicDiscountsCopy.emptyTitle,
-            body = EpicDiscountsCopy.emptyBody,
+            title = "Будущих раздач пока нет",
+            body = "Epic Games и Prime Gaming ещё не анонсировали новые бесплатные игры. Загляните позже.",
             refreshing = refreshing,
             onRefresh = onRefresh,
             modifier = modifier,
@@ -606,44 +817,90 @@ private fun EpicDiscountsSection(
         else -> LazyColumn(
             modifier = modifier,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp),
         ) {
             item(key = "intro") {
                 ListIntro(
-                    title = EpicDiscountsCopy.introTitle,
-                    subtitle = EpicDiscountsCopy.introSubtitle,
+                    title = "Календарь раздач",
+                    subtitle = "Будущие бесплатные игры Epic Games и Prime Gaming. Старт раздачи можно добавить в календарь телефона.",
                 )
             }
-            if (error != null) {
+            if (errorText.isNotEmpty()) {
                 item(key = "error") {
-                    InlineErrorBanner(message = error, refreshing = refreshing, onRetry = onRefresh)
+                    InlineErrorBanner(message = errorText, refreshing = refreshing, onRetry = onRefresh)
                 }
             }
-            items(items = items, key = { it.id }) { item ->
-                DealCard(
-                    title = item.title,
-                    imageUrl = item.imageUrl,
-                    discountPercent = item.discountPercent,
-                    originalPrice = item.originalPrice,
-                    finalPrice = item.finalPrice,
-                    actionLabel = "В Epic",
-                    onOpen = { onOpen(item) },
-                )
+            grouped.forEach { (date: LocalDate, dayItems: List<Freebie>) ->
+                item(key = "date_$date") {
+                    DateHeader(date)
+                }
+                items(
+                    items = dayItems,
+                    key = { "${it.store.key}|${it.kind}|${it.id}|${it.start}" },
+                ) { item ->
+                    FreebieCard(
+                        item = item,
+                        isCurrent = false,
+                        compact = compact,
+                        onOpen = { onOpen(item) },
+                        onAddToCalendar = { onAddToCalendar(item) },
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun SteamSection(
-    items: List<SteamItem>,
+private fun DateHeader(date: LocalDate) {
+    Text(
+        text = "${date.dayOfMonth} ${headerMonths[date.monthValue - 1]} ${date.year}",
+        style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold),
+        color = MaterialTheme.colorScheme.onBackground,
+        modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp),
+    )
+}
+
+@Composable
+private fun DealsSection(
+    sectionKey: String,
+    items: List<Deal>,
     error: String?,
     refreshing: Boolean,
     copy: SectionCopy,
+    priceNotice: String?,
+    showFilters: Boolean,
+    compact: Boolean,
     onRefresh: () -> Unit,
-    onOpen: (SteamItem) -> Unit,
+    onOpen: (Deal) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var query by rememberSaveable(sectionKey) { mutableStateOf("") }
+    var highDiscountOnly by rememberSaveable(sectionKey) { mutableStateOf(false) }
+    var sortKey by rememberSaveable(sectionKey) { mutableStateOf(DealSort.DISCOUNT.key) }
+    val sortMode = DealSort.entries.firstOrNull { it.key == sortKey } ?: DealSort.DISCOUNT
+
+    val filtered = remember(items, query, highDiscountOnly, sortMode) {
+        if (!showFilters) {
+            items
+        } else {
+            val needle = query.trim().lowercase(Locale.ROOT)
+            items.asSequence()
+                .filter { !highDiscountOnly || it.discountPercent >= 50 }
+                .filter { needle.isEmpty() || it.title.lowercase(Locale.ROOT).contains(needle) }
+                .sortedWith(
+                    when (sortMode) {
+                        DealSort.DISCOUNT -> compareByDescending<Deal> { it.discountPercent }
+                            .thenBy { it.title.lowercase(Locale.ROOT) }
+                        DealSort.PRICE -> compareBy<Deal> { it.finalAmount ?: Double.MAX_VALUE }
+                            .thenBy { it.title.lowercase(Locale.ROOT) }
+                        DealSort.NAME -> compareBy<Deal> { it.title.lowercase(Locale.ROOT) }
+                    },
+                )
+                .toList()
+        }
+    }
+
     when {
         items.isEmpty() && error != null -> ErrorState(
             message = error,
@@ -663,30 +920,235 @@ private fun SteamSection(
         else -> LazyColumn(
             modifier = modifier,
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp),
         ) {
             item(key = "intro") {
                 ListIntro(title = copy.introTitle, subtitle = copy.introSubtitle)
+            }
+            if (priceNotice != null) {
+                item(key = "price_notice") {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    ) {
+                        Text(
+                            text = priceNotice,
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 17.sp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+                        )
+                    }
+                }
             }
             if (error != null) {
                 item(key = "error") {
                     InlineErrorBanner(message = error, refreshing = refreshing, onRetry = onRefresh)
                 }
             }
-            items(items = items, key = { it.appId }) { item ->
-                DealCard(
-                    title = item.title,
-                    imageUrl = item.headerImageUrl,
-                    fallbackImageUrl = item.imageUrl,
-                    imageAspectRatio = 460f / 215f,
-                    discountPercent = item.discountPercent,
-                    originalPrice = item.originalPrice,
-                    finalPrice = item.finalPrice,
-                    isFree = item.isFree,
-                    actionLabel = "В Steam",
-                    onOpen = { onOpen(item) },
+            if (showFilters) {
+                item(key = "controls") {
+                    DealsControls(
+                        query = query,
+                        onQueryChange = { query = it },
+                        highDiscountOnly = highDiscountOnly,
+                        onHighDiscountToggle = { highDiscountOnly = !highDiscountOnly },
+                        sortMode = sortMode,
+                        onSortChange = { sortKey = it.key },
+                    )
+                }
+            }
+            if (filtered.isEmpty()) {
+                item(key = "no_results") {
+                    NoResults(
+                        onReset = {
+                            query = ""
+                            highDiscountOnly = false
+                        },
+                    )
+                }
+            } else {
+                items(
+                    items = filtered,
+                    key = { "${it.store.key}:${it.id}" },
+                ) { deal ->
+                    DealCard(
+                        deal = deal,
+                        compact = compact,
+                        onOpen = { onOpen(deal) },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DealsControls(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    highDiscountOnly: Boolean,
+    onHighDiscountToggle: () -> Unit,
+    sortMode: DealSort,
+    onSortChange: (DealSort) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SearchField(query = query, onQueryChange = onQueryChange)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FilterPill(
+                label = "От 50%",
+                selected = highDiscountOnly,
+                onClick = onHighDiscountToggle,
+                role = Role.Checkbox,
+            )
+            Box(
+                modifier = Modifier
+                    .width(1.dp)
+                    .height(20.dp)
+                    .background(MaterialTheme.colorScheme.outlineVariant),
+            )
+            DealSort.entries.forEach { mode ->
+                FilterPill(
+                    label = mode.label,
+                    selected = sortMode == mode,
+                    onClick = { onSortChange(mode) },
+                    role = Role.RadioButton,
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun SearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)),
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 12.dp, end = 8.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_search),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
+            Spacer(Modifier.width(8.dp))
+            Box(modifier = Modifier.weight(1f)) {
+                if (query.isEmpty()) {
+                    Text(
+                        text = "Поиск по названию",
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                BasicTextField(
+                    value = query,
+                    onValueChange = onQueryChange,
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    ),
+                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (query.isNotEmpty()) {
+                IconButton(
+                    onClick = { onQueryChange("") },
+                    modifier = Modifier.size(30.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_close),
+                        contentDescription = "Очистить поиск",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(17.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FilterPill(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    role: Role,
+) {
+    val shape = RoundedCornerShape(50)
+    val container = if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface
+    val content = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    val borderColor = if (selected) {
+        MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
+    } else {
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+    }
+    Surface(
+        modifier = Modifier
+            .clip(shape)
+            .selectable(selected = selected, onClick = onClick, role = role),
+        shape = shape,
+        color = container,
+        contentColor = content,
+        border = BorderStroke(1.dp, borderColor),
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge.copy(
+                fontSize = 13.sp,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            ),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
+private fun NoResults(onReset: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp, horizontal = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_search),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+            modifier = Modifier.size(34.dp),
+        )
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = "Ничего не найдено",
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp, fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onBackground,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "Попробуйте изменить запрос или сбросить фильтр «От 50%».",
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(6.dp))
+        TextButton(onClick = onReset) {
+            Text("Сбросить фильтры", fontWeight = FontWeight.SemiBold)
         }
     }
 }

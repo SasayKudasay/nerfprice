@@ -2,4 +2,10 @@
 <resources>
     <color name="window_background">#F4F6F7</color>
     <color name="notification_accent">#0F6B66</color>
+    <color name="widget_background">#FFFFFF</color>
+    <color name="widget_chip">#E6ECEE</color>
+    <color name="widget_text">#171C1E</color>
+    <color name="widget_text_muted">#526067</color>
+    <color name="widget_divider">#CFD8DC</color>
+    <color name="widget_accent">#0F6B66</color>
 </resources>

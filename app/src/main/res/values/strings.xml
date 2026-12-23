@@ -2,4 +2,9 @@
 <resources>
     <string name="app_name">NerfPrice</string>
     <string name="app_name_full">NerfPrice</string>
+    <string name="widget_name">Бесплатные раздачи и скидки</string>
+    <string name="widget_description">Ближайшие бесплатные раздачи Epic Games, Steam, GOG и Prime Gaming</string>
+    <string name="widget_refresh_symbol">↻</string>
+    <string name="widget_open">Открыть</string>
+    <string name="widget_empty_current">Сейчас нет активных раздач</string>
 </resources>

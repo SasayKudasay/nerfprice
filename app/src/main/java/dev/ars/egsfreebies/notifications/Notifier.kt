@@ -13,8 +13,10 @@ import dev.ars.egsfreebies.R
 internal object Notifier {
     private const val CHANNEL_FREEBIES = "freebies"
     private const val CHANNEL_DISCOUNTS = "discounts"
+    private const val CHANNEL_ENDING = "ending"
     private const val ID_FREEBIES = 1001
     private const val ID_DISCOUNTS = 1002
+    private const val ID_ENDING = 1003
     private const val MAX_LINES = 5
 
     fun showFreebies(context: Context, current: List<String>, upcoming: List<String>) {
@@ -66,6 +68,23 @@ internal object Notifier {
         post(context, CHANNEL_DISCOUNTS, ID_DISCOUNTS, R.drawable.ic_local_offer, "Новые скидки", summary, body)
     }
 
+    fun showEndingSoon(context: Context, lines: List<String>) {
+        ensureChannels(context)
+        val shown = lines.take(MAX_LINES)
+        val body = buildString {
+            shown.forEachIndexed { index, line ->
+                if (index > 0) append('\n')
+                append(line)
+            }
+            val rest = lines.size - shown.size
+            if (rest > 0) append("\n…и ещё ").append(rest)
+            if (isNotEmpty()) append("\n\nУспейте забрать до окончания раздачи.")
+        }
+        val title = if (lines.size == 1) "Раздача скоро закончится" else "Раздачи скоро закончатся"
+        val summary = lines.firstOrNull()?.removePrefix("• ") ?: "Успейте забрать игру до окончания раздачи."
+        post(context, CHANNEL_ENDING, ID_ENDING, R.drawable.ic_gamepad, title, summary, body)
+    }
+
     private fun post(
         context: Context,
         channelId: String,
@@ -87,19 +106,22 @@ internal object Notifier {
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val notification = NotificationCompat.Builder(context, channelId)
+        val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(iconRes)
             .setColor(context.getColor(R.color.notification_accent))
             .setContentTitle(title)
             .setContentText(summary)
             .setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
-            .build()
+        if (channelId == CHANNEL_ENDING) {
+            builder.setPriority(NotificationCompat.PRIORITY_HIGH)
+        } else {
+            builder.setPriority(NotificationCompat.PRIORITY_DEFAULT)
+        }
         try {
-            manager.notify(id, notification)
+            manager.notify(id, builder.build())
         } catch (_: SecurityException) {
             // Разрешение могли отозвать между проверкой и отправкой.
         }
@@ -112,15 +134,22 @@ internal object Notifier {
             "Бесплатные раздачи",
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "Новые бесплатные игры в Epic Games Store и Steam"
+            description = "Новые бесплатные игры в Epic Games, Steam, GOG и Prime Gaming"
         }
         val discounts = NotificationChannel(
             CHANNEL_DISCOUNTS,
             "Скидки",
             NotificationManager.IMPORTANCE_DEFAULT,
         ).apply {
-            description = "Новые скидки в топ-30 Epic Games Store и Steam"
+            description = "Новые скидки в Epic Games, Steam, GOG и Humble Bundle"
         }
-        manager.createNotificationChannels(listOf(freebies, discounts))
+        val ending = NotificationChannel(
+            CHANNEL_ENDING,
+            "Окончание раздач",
+            NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            description = "Напоминания о раздачах, которые заканчиваются в ближайшие пару часов"
+        }
+        manager.createNotificationChannels(listOf(freebies, discounts, ending))
     }
 }

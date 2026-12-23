@@ -15,6 +15,8 @@ class ApiException(message: String) : Exception(message)
 
 internal object Http {
     const val USER_AGENT = "Mozilla/5.0 (Linux; Android) egs-freebies-android/1.0"
+    const val BROWSER_USER_AGENT =
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 
     val client: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
@@ -23,8 +25,10 @@ internal object Http {
         .retryOnConnectionFailure(true)
         .build()
 
-    suspend fun execute(request: Request): String = withContext(Dispatchers.IO) {
-        client.newCall(request).execute().use { response ->
+    suspend fun execute(request: Request): String = execute(client, request)
+
+    suspend fun execute(httpClient: OkHttpClient, request: Request): String = withContext(Dispatchers.IO) {
+        httpClient.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw HttpException(response.code)
             response.body?.string() ?: throw IOException("Пустой ответ сервера")
         }

@@ -20,6 +20,9 @@ data class EgsExtraColors(
     val onDiscountContainer: Color,
     val epic: Color,
     val steam: Color,
+    val gog: Color,
+    val prime: Color,
+    val humble: Color,
 )
 
 private val DarkColors = darkColorScheme(
@@ -85,6 +88,9 @@ private val DarkExtraColors = EgsExtraColors(
     onDiscountContainer = Color(0xFF3C2100),
     epic = Color(0xFFE6EDF3),
     steam = Color(0xFF66C0F4),
+    gog = Color(0xFFB69CFF),
+    prime = Color(0xFF58C7F3),
+    humble = Color(0xFFFF8A7A),
 )
 
 private val LightExtraColors = EgsExtraColors(
@@ -96,6 +102,9 @@ private val LightExtraColors = EgsExtraColors(
     onDiscountContainer = Color(0xFFFFFFFF),
     epic = Color(0xFF1F2937),
     steam = Color(0xFF176B9E),
+    gog = Color(0xFF6D28D9),
+    prime = Color(0xFF0B7FAB),
+    humble = Color(0xFFC62828),
 )
 
 val LocalEgsExtraColors = staticCompositionLocalOf { DarkExtraColors }

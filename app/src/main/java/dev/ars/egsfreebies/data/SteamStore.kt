@@ -28,20 +28,26 @@ internal object SteamStore {
     private val TAGS = Regex("<[^>]+>")
     private val SPACES = Regex("\\s+")
 
-    suspend fun fetchFree(): List<SteamItem> = search(
+    suspend fun fetchFree(country: String): List<Deal> = search(
+        country = country,
         extra = mapOf("start" to "0", "count" to STEAM_FREE_LIMIT.toString(), "maxprice" to "free", "specials" to "1"),
         freeOnly = true,
     )
 
-    suspend fun fetchDiscounts(): List<SteamItem> = search(
+    suspend fun fetchDiscounts(country: String): List<Deal> = search(
+        country = country,
         extra = mapOf("start" to "0", "count" to STEAM_DISCOUNT_LIMIT.toString(), "specials" to "1"),
         freeOnly = false,
     )
 
-    private suspend fun search(extra: Map<String, String>, freeOnly: Boolean): List<SteamItem> = Http.withRetry {
-        val country = StoreRegion.countryCode().lowercase(Locale.ROOT)
+    private suspend fun search(
+        country: String,
+        extra: Map<String, String>,
+        freeOnly: Boolean,
+    ): List<Deal> = Http.withRetry {
+        val cc = country.lowercase(Locale.ROOT)
         val request = Request.Builder()
-            .url(buildUrl(extra, country))
+            .url(buildUrl(extra, cc))
             .header("User-Agent", Http.USER_AGENT)
             .header("Accept", "application/json, text/javascript, */*; q=0.01")
             .header("Accept-Language", "ru-RU,ru;q=0.9,en;q=0.8")
@@ -50,10 +56,9 @@ internal object SteamStore {
         val html = payload.stringOrNull("results_html")
             ?: throw ApiException("Неожиданный формат ответа Steam")
         val seen = HashSet<String>()
-        val result = ArrayList<SteamItem>()
-        for (item in parseRows(html)) {
-            val expectedKind = if (freeOnly) "steam_free" else "steam_discount"
-            if (item.kind != expectedKind || !seen.add(item.appId)) continue
+        val result = ArrayList<Deal>()
+        for (item in parseRows(html, country = country)) {
+            if (item.isFree != freeOnly || !seen.add(item.id)) continue
             result.add(item)
             if (!freeOnly && result.size >= STEAM_DISCOUNT_LIMIT) break
         }
@@ -71,8 +76,13 @@ internal object SteamStore {
         return builder.build()
     }
 
-    internal fun parseRows(resultsHtml: String): List<SteamItem> {
-        val items = ArrayList<SteamItem>()
+    internal fun parseRows(
+        resultsHtml: String,
+        fallbackPrice: String = "",
+        country: String = "",
+    ): List<Deal> {
+        val regionCurrency = Regions.steamCurrencyFor(country)
+        val items = ArrayList<Deal>()
         for (match in ROW_RE.findAll(resultsHtml)) {
             val row = match.value
             val appId = APPID_RE.find(row)?.groupValues?.get(1) ?: continue
@@ -83,22 +93,72 @@ internal object SteamStore {
             val title = cleanHtmlText(rawTitle)
             if (title.isEmpty() || discount <= 0) continue
             val originalPrice = ORIGINAL_PRICE_RE.find(row)?.groupValues?.get(1)?.let(::cleanHtmlText).orEmpty()
-            val finalPrice = FINAL_PRICE_RE.find(row)?.groupValues?.get(1)?.let(::cleanHtmlText).orEmpty()
-            val kind = if (discount >= 100 && finalCents == 0L) "steam_free" else "steam_discount"
+            val finalPrice = FINAL_PRICE_RE.find(row)?.groupValues?.get(1)?.let(::cleanHtmlText)
+                ?.takeIf { it.isNotEmpty() }
+                ?: fallbackPrice
+            val isFree = discount >= 100 && finalCents == 0L
+            val currency = regionCurrency
+                ?: Currencies.inferFromPriceText("$finalPrice $originalPrice")
+            val originalAmount = currency?.let { parseAmount(originalPrice, it) }
+            val headerImage = "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/$appId/header.jpg"
             items.add(
-                SteamItem(
-                    kind = kind,
-                    appId = appId,
+                Deal(
+                    store = StoreId.STEAM,
+                    id = appId,
                     title = title,
                     url = "https://store.steampowered.com/app/$appId/",
-                    imageUrl = decodeEntities(rawImage),
+                    imageUrl = headerImage,
+                    fallbackImageUrl = decodeEntities(rawImage),
+                    imageAspectRatio = 460f / 215f,
                     discountPercent = minOf(discount, 100),
                     originalPrice = originalPrice,
-                    finalPrice = finalPrice,
+                    finalPrice = if (isFree) "Бесплатно" else finalPrice,
+                    originalAmount = originalAmount,
+                    finalAmount = if (isFree) 0.0 else finalCents / 100.0,
+                    priceCurrency = currency.orEmpty(),
+                    isFree = isFree,
                 ),
             )
         }
         return items
+    }
+
+    /** Разбирает локализованную строку цены Steam (пробелы, запятые/точки, символы валют). */
+    internal fun parseAmount(text: String, currencyCode: String): Double? {
+        if (text.isBlank()) return null
+        val cleaned = text.replace('\u00A0', ' ').replace('\u202F', ' ')
+        val numeric = buildString {
+            for (ch in cleaned) {
+                if (ch.isDigit() || ch == ',' || ch == '.' || ch == ' ') append(ch)
+            }
+        }.trim()
+        if (numeric.none { it.isDigit() }) return null
+        val normalized = numeric.replace(" ", "")
+        if (Currencies.isZeroDecimalDisplay(currencyCode)) {
+            return normalized.filter { it.isDigit() }.toDoubleOrNull()
+        }
+        val lastSeparator = maxOf(normalized.lastIndexOf(','), normalized.lastIndexOf('.'))
+        val fractionalDigits = if (lastSeparator >= 0) normalized.length - lastSeparator - 1 else -1
+        val hasDecimal = lastSeparator >= 0 &&
+            fractionalDigits in 1..2 &&
+            normalized.substring(lastSeparator + 1).all { it.isDigit() }
+        val integerDigits: String
+        val fractionDigits: String
+        if (hasDecimal) {
+            integerDigits = normalized.substring(0, lastSeparator).filter { it.isDigit() }
+            fractionDigits = normalized.substring(lastSeparator + 1).filter { it.isDigit() }
+        } else {
+            integerDigits = normalized.filter { it.isDigit() }
+            fractionDigits = ""
+        }
+        val combined = buildString {
+            append(integerDigits.ifEmpty { "0" })
+            if (fractionDigits.isNotEmpty()) {
+                append('.')
+                append(fractionDigits)
+            }
+        }
+        return combined.toDoubleOrNull()
     }
 
     private fun cleanHtmlText(value: String): String {

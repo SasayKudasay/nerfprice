@@ -1,16 +1,21 @@
 package dev.ars.egsfreebies
 
+import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.ars.egsfreebies.data.ThemeMode
 import dev.ars.egsfreebies.ui.EgsFreebiesScreen
 import dev.ars.egsfreebies.ui.EgsFreebiesTheme
 import dev.ars.egsfreebies.ui.EgsViewModel
@@ -22,17 +27,40 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            EgsFreebiesTheme {
-                val state by viewModel.state.collectAsStateWithLifecycle()
+            val state by viewModel.state.collectAsStateWithLifecycle()
+            val systemDark = isSystemInDarkTheme()
+            val darkTheme = when (state.themeMode) {
+                ThemeMode.SYSTEM -> systemDark
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+            LaunchedEffect(darkTheme) {
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.auto(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT) { darkTheme },
+                    navigationBarStyle = SystemBarStyle.auto(AndroidColor.TRANSPARENT, AndroidColor.TRANSPARENT) { darkTheme },
+                )
+            }
+            EgsFreebiesTheme(darkTheme = darkTheme) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
                 ) {
                     EgsFreebiesScreen(
                         state = state,
-                        onRefresh = viewModel::refresh,
+                        onRefresh = { viewModel.refresh() },
                         onFreebieNotificationsChange = viewModel::setFreebieNotifications,
                         onDiscountNotificationsChange = viewModel::setDiscountNotifications,
+                        onStoreNotificationsChange = viewModel::setStoreNotifications,
+                        onRegionChange = viewModel::setRegionOverride,
+                        onCurrencyChange = viewModel::setCurrencyOverride,
+                        onThemeModeChange = viewModel::setThemeMode,
+                        onIconVariantChange = viewModel::setIconVariant,
+                        onCompactModeChange = viewModel::setCompactMode,
+                        onIntervalChange = viewModel::setCheckIntervalHours,
+                        onQuietHoursEnabledChange = viewModel::setQuietHoursEnabled,
+                        onQuietStartChange = viewModel::setQuietStart,
+                        onQuietEndChange = viewModel::setQuietEnd,
+                        onCheckNow = viewModel::checkNow,
                     )
                 }
             }

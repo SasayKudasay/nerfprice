@@ -2,7 +2,27 @@ package dev.ars.egsfreebies.data
 
 import java.time.Instant
 
+enum class StoreId(
+    val key: String,
+    val label: String,
+    val shortLabel: String,
+    val actionLabel: String,
+) {
+    EPIC("epic", "Epic Games", "Epic", "В Epic"),
+    STEAM("steam", "Steam", "Steam", "В Steam"),
+    GOG("gog", "GOG", "GOG", "В GOG"),
+    PRIME("prime", "Prime Gaming", "Prime", "В Prime"),
+    HUMBLE("humble", "Humble Bundle", "Humble", "В Humble"),
+    ;
+
+    companion object {
+        fun fromKey(key: String?): StoreId? = entries.firstOrNull { it.key == key }
+    }
+}
+
+/** Временная бесплатная раздача с датами начала и окончания. */
 data class Freebie(
+    val store: StoreId = StoreId.EPIC,
     val kind: String,
     val id: String,
     val title: String,
@@ -14,32 +34,27 @@ data class Freebie(
     val endText: String,
 )
 
-data class EpicDiscount(
+/** Скидка или бесплатная позиция магазина. */
+data class Deal(
+    val store: StoreId,
     val id: String,
     val title: String,
     val url: String,
     val imageUrl: String,
-    val discountPercent: Int,
-    val originalPrice: String,
-    val finalPrice: String,
+    val fallbackImageUrl: String = "",
+    val imageAspectRatio: Float = 16f / 9f,
+    val discountPercent: Int = 0,
+    val originalPrice: String = "",
+    val finalPrice: String = "",
+    val originalAmount: Double? = null,
+    val finalAmount: Double? = null,
+    /** Валюта числовых сумм originalAmount/finalAmount. */
+    val priceCurrency: String = "",
+    val isFree: Boolean = false,
+    val requiresSubscription: Boolean = false,
+    /** Цена пересчитана из другой валюты и помечена знаком «≈». */
+    val isConverted: Boolean = false,
 )
-
-data class SteamItem(
-    val kind: String,
-    val appId: String,
-    val title: String,
-    val url: String,
-    val imageUrl: String,
-    val discountPercent: Int,
-    val originalPrice: String,
-    val finalPrice: String,
-) {
-    val isFree: Boolean get() = kind == "steam_free"
-
-    /** Steam отдаёт в поиске маленькую капсулу 231×87; для карточки берём header.jpg 460×215. */
-    val headerImageUrl: String
-        get() = "https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/$appId/header.jpg"
-}
 
 data class StoredFreebies(
     val current: List<Freebie>,

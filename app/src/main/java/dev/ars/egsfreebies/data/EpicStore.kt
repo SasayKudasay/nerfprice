@@ -70,8 +70,7 @@ internal object EpicStore {
     private val SPACES = Regex("\\s+")
     private val TRAILING_ZEROS = Regex(",0+(?=\\s|$)")
 
-    suspend fun fetchFreebies(): StoredFreebies = Http.withRetry {
-        val country = StoreRegion.countryCode()
+    suspend fun fetchFreebies(country: String): StoredFreebies = Http.withRetry {
         val url = API_URL.toHttpUrl().newBuilder()
             .addQueryParameter("locale", LOCALE)
             .addQueryParameter("country", country)
@@ -91,8 +90,7 @@ internal object EpicStore {
         parseFreebies(elements.objects(), Instant.now(), LOCALE)
     }
 
-    suspend fun fetchDiscounts(): List<EpicDiscount> = Http.withRetry {
-        val country = StoreRegion.countryCode()
+    suspend fun fetchDiscounts(country: String): List<Deal> = Http.withRetry {
         val variables = JSONObject().apply {
             put("country", country)
             put("locale", LOCALE)
@@ -195,9 +193,9 @@ internal object EpicStore {
         elements: List<JSONObject>,
         locale: String,
         limit: Int = 30,
-    ): List<EpicDiscount> {
+    ): List<Deal> {
         val lang = (locale.ifBlank { "en-US" }).substringBefore('-').lowercase(Locale.ROOT)
-        val items = ArrayList<EpicDiscount>()
+        val items = ArrayList<Deal>()
         val seen = HashSet<String>()
 
         for (element in elements) {
@@ -210,6 +208,8 @@ internal object EpicStore {
             if (original <= 0 || final <= 0 || final >= original) continue
             val percent = Math.round((1.0 - final.toDouble() / original.toDouble()) * 100.0).toInt()
             if (percent < 1) continue
+            val currency = total.string("currencyCode").trim().uppercase(Locale.ROOT)
+            val divisor = if (Currencies.hasNoMinorUnit(currency)) 1.0 else 100.0
             val slug = pageSlug(element)
             val url = if (slug != null) {
                 "https://store.epicgames.com/$lang/p/$slug"
@@ -218,7 +218,8 @@ internal object EpicStore {
             }
             seen.add(offerId)
             items.add(
-                EpicDiscount(
+                Deal(
+                    store = StoreId.EPIC,
                     id = offerId,
                     title = title,
                     url = url,
@@ -226,11 +227,14 @@ internal object EpicStore {
                     discountPercent = minOf(percent, 100),
                     originalPrice = priceText(total, "originalPrice"),
                     finalPrice = priceText(total, "discountPrice"),
+                    originalAmount = original / divisor,
+                    finalAmount = final / divisor,
+                    priceCurrency = currency,
                 ),
             )
         }
         return items.sortedWith(
-            compareBy<EpicDiscount> { -it.discountPercent }.thenBy { it.title.lowercase(Locale.ROOT) },
+            compareBy<Deal> { -it.discountPercent }.thenBy { it.title.lowercase(Locale.ROOT) },
         ).take(limit)
     }
 
@@ -325,7 +329,12 @@ internal object EpicStore {
         val formatted = total.optJSONObject("fmtPrice")?.stringOrNull(key)?.trim().orEmpty()
         if (formatted.isNotEmpty()) return cleanEpicPrice(formatted)
         if (amount != null) {
-            val value = String.format(Locale.US, "%.2f", amount / 100.0).trimEnd('0').trimEnd('.')
+            val divisor = if (Currencies.hasNoMinorUnit(currency)) 1.0 else 100.0
+            val value = if (Currencies.isZeroDecimalDisplay(currency)) {
+                Math.round(amount / divisor).toString()
+            } else {
+                String.format(Locale.US, "%.2f", amount / divisor).trimEnd('0').trimEnd('.')
+            }
             return "$value $currency".trim()
         }
         return ""
