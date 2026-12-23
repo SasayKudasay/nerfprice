@@ -2,7 +2,7 @@
 
 Самостоятельное Android-приложение (Kotlin + Jetpack Compose, Material 3) для бесплатных раздач и скидок Epic Games Store, Steam, GOG, Prime Gaming и Humble Bundle с ценами региона пользователя, пересчётом в выбранную валюту, уведомлениями, календарём, виджетом рабочего стола и обновлением прямо из приложения через GitHub Releases. Интерфейс — на русском языке.
 
-Пакет: `dev.ars.egsfreebies` · Название: **NerfPrice** · Версия: `1.4.0` (`versionCode 5`)
+Пакет: `dev.ars.egsfreebies` · Название: **NerfPrice** · Версия: `1.4.1` (`versionCode 6`, тестовое обновление)
 
 <p align="center">
   <img src="preview/verification/app-main.png" width="220" alt="Главный экран NerfPrice">
@@ -28,9 +28,9 @@
 
 | Параметр | Значение |
 | --- | --- |
-| Файл | `NerfPrice.apk` (вложение релиза `v1.4.0`) |
+| Файл | `NerfPrice.apk` (вложение релиза `v1.4.1`) |
 | Размер | 8 312 310 байт (7,9 МБ) |
-| SHA-256 | `7770dcb7559ec55b36dd7c4c64f41899a44804f95ed8bb209162e73916d3dcbb` |
+| SHA-256 | `9905cbe5bc1f5ef5a7126c45aa43bc4966fc8f4b6afa327491ab3a4682fb1a8f` |
 | Минимальная версия | Android 8.0 (API 26) |
 | Целевая версия | Android 15 (API 35) |
 | Подпись | Release-ключ `NerfPrice` (RSA 4096, APK Signature Scheme v2, non-debuggable) |
@@ -49,8 +49,9 @@
 
 APK подписан собственным release-ключом и не содержит отладочного флага (`debuggable`), поэтому причин для предупреждения, связанных с debug-сборкой, нет. Для APK, распространяемых в обход Google Play, Play Protect всё равно может показывать стандартное предупреждение о неизвестном разработчике.
 
-## Что нового в 1.4.0
+## Что нового в 1.4.1
 
+- **Тестовое обновление**: выпущено для проверки встроенного механизма обновления; функциональность совпадает с 1.4.0.
 - **Проверка обновлений через GitHub Releases**: приложение автоматически сверяет установленную версию с последним опубликованным релизом при запуске, а также по кнопке «Проверить обновления» в настройках.
 - **Плашка «Появилось обновление» до обновления**: как только найдена новая версия, на главном экране появляется баннер с версией, размером APK и кнопками **«Что нового»** и **«Скачать»**.
 - **«Что нового»**: диалог показывает список изменений из описания GitHub-релиза (раздел «Что нового», очищенный от Markdown), размер файла, контрольную сумму SHA-256 и кнопку «На GitHub».
@@ -234,7 +235,7 @@ app/src/main/java/dev/ars/egsfreebies/
 
 Release-сборка и приложение проверены 23 декабря 2026 года в эмуляторе Android 15 (API 35, 1080×2400, 420 dpi, AVD `egs_small`):
 
-- **Сборка и подпись**: `./build.sh` собирает `NerfPrice.apk` (8 312 310 байт, SHA-256 `7770dcb7559ec55b36dd7c4c64f41899a44804f95ed8bb209162e73916d3dcbb`) без предупреждений компиляции; `apksigner verify` подтверждает APK Signature Scheme v2, сертификат `CN=NerfPrice, OU=Personal, O=NerfPrice, L=Tashkent, ST=Tashkent, C=UZ`, SHA-256 `919e88b9a3311aff38fa115e03ebf6824a11d5331148b17a78e165c637b34ce0`, RSA 4096; `aapt2 dump badging` — `dev.ars.egsfreebies`, `versionCode 5`, `versionName 1.4.0`, `minSdk 26`, `targetSdk 35`, метка `NerfPrice`; в манифесте APK присутствуют оба `activity-alias` иконки, receiver виджета, `REQUEST_INSTALL_PACKAGES` и `FileProvider` `${applicationId}.updates`.
+- **Сборка и подпись**: `./build.sh` собирает `NerfPrice.apk` (8 312 310 байт, SHA-256 `9905cbe5bc1f5ef5a7126c45aa43bc4966fc8f4b6afa327491ab3a4682fb1a8f`) без предупреждений компиляции; `apksigner verify` подтверждает APK Signature Scheme v2, сертификат `CN=NerfPrice, OU=Personal, O=NerfPrice, L=Tashkent, ST=Tashkent, C=UZ`, SHA-256 `919e88b9a3311aff38fa115e03ebf6824a11d5331148b17a78e165c637b34ce0`, RSA 4096; `aapt2 dump badging` — `dev.ars.egsfreebies`, `versionCode 6`, `versionName 1.4.1`, `minSdk 26`, `targetSdk 35`, метка `NerfPrice`; в манифесте APK присутствуют оба `activity-alias` иконки, receiver виджета, `REQUEST_INSTALL_PACKAGES` и `FileProvider` `${applicationId}.updates`.
 - **Магазины на живых данных (регион авто `UZ`, валюта магазинов)**: Epic — «Сейчас» 1 (Dungeon Clawler до 23 дек. 21:00), «Скоро» 1 (Mystery Game 8), «Календарь» 1, «Скидки» 30; Steam — «Раздачи» 0, «Скидки» 30; GOG — «Бесплатно» 11–12, «Скидки» 30; Prime Gaming — «Сейчас» 9; Humble Bundle — «Скидки» 30.
 - **Поиск, фильтр, сортировка**: запрос «Layers» оставляет Layers of Fear 2 и Layers of Fear: Masterpiece Edition; «От 50%» включается и выключается; сортировки «По цене» (Bolmn $0.04 → P.A.N.D.A.) и «По названию» (1001 Jigsaw. Home Sweet Home) меняют порядок карточек.
 - **Регион и валюта**: ручной регион «Россия» + валюта RUB — Epic и Steam показывают родные рубли без «≈» (`3 ₽`, `30 ₽`; `110 руб`, `1100 руб`), GOG и Humble пересчитаны с «≈» (`≈ 15,71 ₽`, `≈ 413,34 ₽`, `≈ 4 133,37 ₽`); регион «Россия» + JPY — цены без дробной части (`≈ 808 ¥`, `≈ 8 082 ¥`); возврат на «Авто (по IP)» и «Авто (валюта магазинов)» возвращает «Узбекистан · валюта магазинов» и цены `$…` без «≈».
