@@ -43,6 +43,11 @@ data class StoreSnapshot(
     /** Все временные раздачи с датами окончания (для напоминаний). */
     val timedCurrent: List<Freebie>
         get() = current + primeCurrent
+
+    /** Скидки и бесплатные позиции с известным сроком окончания (для напоминаний). */
+    val timedDeals: List<Deal>
+        get() = (epicDiscounts + steamFree + steamDiscounts + gogFree + gogDiscounts + humbleDiscounts)
+            .filter { it.end != null }
 }
 
 class StoresRepository {

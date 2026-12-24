@@ -65,6 +65,7 @@ import dev.ars.egsfreebies.data.StoreId
 import dev.ars.egsfreebies.data.ThemeMode
 import dev.ars.egsfreebies.update.UpdateUiState
 import kotlinx.coroutines.launch
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.Locale
@@ -82,7 +83,10 @@ private enum class DealSort(val key: String, val label: String) {
     DISCOUNT("discount", "По скидке"),
     PRICE("price", "По цене"),
     NAME("name", "По названию"),
+    ENDING("ending", "По сроку"),
 }
+
+private const val ENDING_SOON_FILTER_MS = 48L * 60L * 60L * 1000L
 
 private val EpicCurrentCopy = SectionCopy(
     introTitle = "Бесплатно сейчас",
@@ -100,7 +104,7 @@ private val EpicUpcomingCopy = SectionCopy(
 
 private val EpicDiscountsCopy = SectionCopy(
     introTitle = "Лучшие скидки Epic",
-    introSubtitle = "Топ-30 предложений Epic Games Store · цены для выбранного региона",
+    introSubtitle = "Топ-30 предложений Epic Games Store · цены для выбранного региона · срок окончания показан, если он известен",
     emptyTitle = "Скидок Epic сейчас нет",
     emptyBody = "Попробуйте обновить данные позже — возможно, скидки уже появились.",
 )
@@ -114,7 +118,7 @@ private val SteamFreeCopy = SectionCopy(
 
 private val SteamDiscountsCopy = SectionCopy(
     introTitle = "Лучшие скидки Steam",
-    introSubtitle = "Топ-30 предложений Steam · цены для выбранного региона",
+    introSubtitle = "Топ-30 предложений Steam · цены для выбранного региона · срок окончания показан для специальных предложений",
     emptyTitle = "Скидок Steam сейчас нет",
     emptyBody = "Попробуйте обновить данные позже — возможно, скидки уже появились.",
 )
@@ -128,7 +132,7 @@ private val GogFreeCopy = SectionCopy(
 
 private val GogDiscountsCopy = SectionCopy(
     introTitle = "Лучшие скидки GOG",
-    introSubtitle = "Топ-30 предложений GOG · цены для выбранного региона",
+    introSubtitle = "Топ-30 предложений GOG · цены для выбранного региона · GOG не сообщает срок окончания скидок",
     emptyTitle = "Скидок GOG сейчас нет",
     emptyBody = "Попробуйте обновить данные позже — возможно, скидки уже появились.",
 )
@@ -149,7 +153,7 @@ private val PrimeUpcomingCopy = SectionCopy(
 
 private val HumbleDiscountsCopy = SectionCopy(
     introTitle = "Лучшие скидки Humble Bundle",
-    introSubtitle = "Топ-30 предложений витрины Humble Bundle. Цены витрины обычно в USD и не зависят от выбранного региона; при выбранной валюте пересчитываются по курсу (≈).",
+    introSubtitle = "Топ-30 предложений витрины Humble Bundle. Цены обычно в USD и не зависят от региона; при выбранной валюте пересчитываются по курсу (≈). Срок окончания витрина не сообщает.",
     emptyTitle = "Скидок Humble Bundle сейчас нет",
     emptyBody = "Попробуйте обновить данные позже — возможно, скидки уже появились.",
 )
@@ -248,6 +252,18 @@ fun EgsFreebiesScreen(
 
     fun addToCalendar(item: Freebie) {
         if (!CalendarAdder.add(context, item)) {
+            showSnack("Не удалось открыть календарь. Проверьте, что установлено приложение календаря.")
+        }
+    }
+
+    fun addFreebieEndingToCalendar(item: Freebie) {
+        if (!CalendarAdder.addEnding(context, item)) {
+            showSnack("Не удалось открыть календарь. Проверьте, что установлено приложение календаря.")
+        }
+    }
+
+    fun addDealEndingToCalendar(deal: Deal) {
+        if (!CalendarAdder.addEnding(context, deal)) {
             showSnack("Не удалось открыть календарь. Проверьте, что установлено приложение календаря.")
         }
     }
@@ -360,7 +376,7 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openFreebie(it) },
-                        onAddToCalendar = { addToCalendar(it) },
+                        onAddToCalendar = { addFreebieEndingToCalendar(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -401,6 +417,7 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openDeal(it) },
+                        onAddToCalendar = { addDealEndingToCalendar(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -415,6 +432,7 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openDeal(it) },
+                        onAddToCalendar = { addDealEndingToCalendar(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -429,6 +447,7 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openDeal(it) },
+                        onAddToCalendar = { addDealEndingToCalendar(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -443,6 +462,7 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openDeal(it) },
+                        onAddToCalendar = { addDealEndingToCalendar(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -457,6 +477,7 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openDeal(it) },
+                        onAddToCalendar = { addDealEndingToCalendar(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -469,7 +490,7 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openFreebie(it) },
-                        onAddToCalendar = { addToCalendar(it) },
+                        onAddToCalendar = { addFreebieEndingToCalendar(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -497,6 +518,7 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openDeal(it) },
+                        onAddToCalendar = { addDealEndingToCalendar(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -796,7 +818,8 @@ private fun FreebiesSection(
                     isCurrent = isCurrent,
                     compact = compact,
                     onOpen = { onOpen(item) },
-                    onAddToCalendar = if (isCurrent) null else ({ onAddToCalendar(item) }),
+                    onAddToCalendar = { onAddToCalendar(item) },
+                    calendarLabel = if (isCurrent) "Окончание в календарь" else "Добавить в календарь",
                 )
             }
         }
@@ -912,20 +935,28 @@ private fun DealsSection(
     compact: Boolean,
     onRefresh: () -> Unit,
     onOpen: (Deal) -> Unit,
+    onAddToCalendar: (Deal) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable(sectionKey) { mutableStateOf("") }
     var highDiscountOnly by rememberSaveable(sectionKey) { mutableStateOf(false) }
+    var endingSoonOnly by rememberSaveable(sectionKey) { mutableStateOf(false) }
     var sortKey by rememberSaveable(sectionKey) { mutableStateOf(DealSort.DISCOUNT.key) }
     val sortMode = DealSort.entries.firstOrNull { it.key == sortKey } ?: DealSort.DISCOUNT
+    val hasDeadlines = items.any { deal -> deal.end?.isAfter(Instant.now()) == true }
 
-    val filtered = remember(items, query, highDiscountOnly, sortMode) {
+    val filtered = remember(items, query, highDiscountOnly, endingSoonOnly, sortMode) {
         if (!showFilters) {
             items
         } else {
             val needle = query.trim().lowercase(Locale.ROOT)
+            val now = Instant.now()
+            val soonLimit = now.plusMillis(ENDING_SOON_FILTER_MS)
             items.asSequence()
                 .filter { !highDiscountOnly || it.discountPercent >= 50 }
+                .filter {
+                    !endingSoonOnly || it.end?.let { end -> end.isAfter(now) && !end.isAfter(soonLimit) } == true
+                }
                 .filter { needle.isEmpty() || it.title.lowercase(Locale.ROOT).contains(needle) }
                 .sortedWith(
                     when (sortMode) {
@@ -934,6 +965,10 @@ private fun DealsSection(
                         DealSort.PRICE -> compareBy<Deal> { it.finalAmount ?: Double.MAX_VALUE }
                             .thenBy { it.title.lowercase(Locale.ROOT) }
                         DealSort.NAME -> compareBy<Deal> { it.title.lowercase(Locale.ROOT) }
+                        DealSort.ENDING -> compareBy<Deal> {
+                            it.end?.takeIf { end -> end.isAfter(now) } ?: Instant.MAX
+                        }
+                            .thenBy { it.title.lowercase(Locale.ROOT) }
                     },
                 )
                 .toList()
@@ -991,6 +1026,10 @@ private fun DealsSection(
                         onQueryChange = { query = it },
                         highDiscountOnly = highDiscountOnly,
                         onHighDiscountToggle = { highDiscountOnly = !highDiscountOnly },
+                        endingSoonOnly = endingSoonOnly,
+                        onEndingSoonToggle = { endingSoonOnly = !endingSoonOnly },
+                        showEndingFilter = hasDeadlines,
+                        showDeadlineSort = hasDeadlines,
                         sortMode = sortMode,
                         onSortChange = { sortKey = it.key },
                     )
@@ -1002,6 +1041,7 @@ private fun DealsSection(
                         onReset = {
                             query = ""
                             highDiscountOnly = false
+                            endingSoonOnly = false
                         },
                     )
                 }
@@ -1014,6 +1054,7 @@ private fun DealsSection(
                         deal = deal,
                         compact = compact,
                         onOpen = { onOpen(deal) },
+                        onAddToCalendar = { onAddToCalendar(deal) },
                     )
                 }
             }
@@ -1027,6 +1068,10 @@ private fun DealsControls(
     onQueryChange: (String) -> Unit,
     highDiscountOnly: Boolean,
     onHighDiscountToggle: () -> Unit,
+    endingSoonOnly: Boolean,
+    onEndingSoonToggle: () -> Unit,
+    showEndingFilter: Boolean,
+    showDeadlineSort: Boolean,
     sortMode: DealSort,
     onSortChange: (DealSort) -> Unit,
 ) {
@@ -1045,6 +1090,14 @@ private fun DealsControls(
                 onClick = onHighDiscountToggle,
                 role = Role.Checkbox,
             )
+            if (showEndingFilter) {
+                FilterPill(
+                    label = "Скоро закончатся",
+                    selected = endingSoonOnly,
+                    onClick = onEndingSoonToggle,
+                    role = Role.Checkbox,
+                )
+            }
             Box(
                 modifier = Modifier
                     .width(1.dp)
@@ -1052,6 +1105,7 @@ private fun DealsControls(
                     .background(MaterialTheme.colorScheme.outlineVariant),
             )
             DealSort.entries.forEach { mode ->
+                if (mode == DealSort.ENDING && !showDeadlineSort) return@forEach
                 FilterPill(
                     label = mode.label,
                     selected = sortMode == mode,
@@ -1180,7 +1234,7 @@ private fun NoResults(onReset: () -> Unit) {
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "Попробуйте изменить запрос или сбросить фильтр «От 50%».",
+            text = "Попробуйте изменить запрос или сбросить фильтры.",
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

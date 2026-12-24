@@ -37,9 +37,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.ars.egsfreebies.R
+import dev.ars.egsfreebies.data.Dates
 import dev.ars.egsfreebies.data.Deal
 import dev.ars.egsfreebies.data.Freebie
 import dev.ars.egsfreebies.data.StoreId
+import java.time.Instant
 
 private val StoreCardShape = RoundedCornerShape(20.dp)
 
@@ -135,7 +137,10 @@ private fun StoreChip(store: StoreId) {
 }
 
 @Composable
-private fun CalendarTextButton(onClick: () -> Unit) {
+private fun CalendarTextButton(
+    onClick: () -> Unit,
+    label: String = "Добавить в календарь",
+) {
     val shape = RoundedCornerShape(12.dp)
     Surface(
         modifier = Modifier
@@ -157,7 +162,7 @@ private fun CalendarTextButton(onClick: () -> Unit) {
             )
             Spacer(Modifier.width(6.dp))
             Text(
-                text = "Добавить в календарь",
+                text = label,
                 style = MaterialTheme.typography.labelLarge.copy(
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -170,6 +175,10 @@ private fun CalendarTextButton(onClick: () -> Unit) {
 }
 
 @Composable
+private fun deadlineColor(end: Instant, now: Instant): Color =
+    if (Dates.isEndingSoon(end, now)) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+
+@Composable
 fun FreebieCard(
     item: Freebie,
     isCurrent: Boolean,
@@ -177,20 +186,26 @@ fun FreebieCard(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
     onAddToCalendar: (() -> Unit)? = null,
+    calendarLabel: String = "Добавить в календарь",
 ) {
+    val now = Instant.now()
     val dateText = if (isCurrent) {
-        "До ${item.endText}"
+        val remaining = Dates.remainingText(item.end, now)
+        if (remaining != null) "До ${item.endText} · $remaining" else "До ${item.endText}"
     } else {
         "С ${item.startText} по ${item.endText}"
     }
+    val urgent = isCurrent && Dates.isEndingSoon(item.end, now)
 
     if (compact) {
         CompactFreebieCard(
             item = item,
             isCurrent = isCurrent,
             dateText = dateText,
+            urgent = urgent,
             onOpen = onOpen,
             onAddToCalendar = onAddToCalendar,
+            calendarLabel = calendarLabel,
             modifier = modifier,
         )
         return
@@ -201,8 +216,10 @@ fun FreebieCard(
             item = item,
             isCurrent = isCurrent,
             dateText = dateText,
+            urgent = urgent,
             onOpen = onOpen,
             onAddToCalendar = onAddToCalendar,
+            calendarLabel = calendarLabel,
             modifier = modifier,
         )
         return
@@ -262,7 +279,7 @@ fun FreebieCard(
                     Text(
                         text = dateText,
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (urgent) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 3,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -277,7 +294,7 @@ fun FreebieCard(
                         .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
                     horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
                 ) {
-                    CalendarTextButton(onClick = onAddToCalendar)
+                    CalendarTextButton(onClick = onAddToCalendar, label = calendarLabel)
                 }
             }
         }
@@ -289,8 +306,10 @@ private fun WideFreebieCard(
     item: Freebie,
     isCurrent: Boolean,
     dateText: String,
+    urgent: Boolean,
     onOpen: () -> Unit,
     onAddToCalendar: (() -> Unit)?,
+    calendarLabel: String,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -387,16 +406,21 @@ private fun WideFreebieCard(
                 Text(
                     text = dateText,
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (urgent) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     ActionPill(label = item.store.actionLabel)
-                    if (onAddToCalendar != null) {
-                        Spacer(Modifier.width(8.dp))
-                        CalendarTextButton(onClick = onAddToCalendar)
+                }
+                if (onAddToCalendar != null) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
+                    ) {
+                        CalendarTextButton(onClick = onAddToCalendar, label = calendarLabel)
                     }
                 }
             }
@@ -409,8 +433,10 @@ private fun CompactFreebieCard(
     item: Freebie,
     isCurrent: Boolean,
     dateText: String,
+    urgent: Boolean,
     onOpen: () -> Unit,
     onAddToCalendar: (() -> Unit)?,
+    calendarLabel: String,
     modifier: Modifier = Modifier,
 ) {
     val extra = LocalEgsExtraColors.current
@@ -489,7 +515,7 @@ private fun CompactFreebieCard(
                 Text(
                     text = dateText,
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = if (urgent) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -502,7 +528,7 @@ private fun CompactFreebieCard(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_calendar),
-                        contentDescription = "Добавить в календарь",
+                        contentDescription = calendarLabel,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(19.dp),
                     )
@@ -527,13 +553,21 @@ fun DealCard(
     compact: Boolean,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
+    onAddToCalendar: (() -> Unit)? = null,
 ) {
     if (compact) {
-        CompactDealCard(deal = deal, onOpen = onOpen, modifier = modifier)
+        CompactDealCard(
+            deal = deal,
+            onOpen = onOpen,
+            modifier = modifier,
+            onAddToCalendar = onAddToCalendar,
+        )
         return
     }
     val extra = LocalEgsExtraColors.current
     val isFree = deal.isFree
+    val now = Instant.now()
+    val end = deal.end?.takeIf { it.isAfter(now) }
 
     Card(
         modifier = modifier
@@ -589,7 +623,29 @@ fun DealCard(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.height(10.dp))
+                if (end != null) {
+                    Spacer(Modifier.height(6.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = Dates.deadlineText(end, now),
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                            color = deadlineColor(end, now),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (onAddToCalendar != null) {
+                            Spacer(Modifier.width(8.dp))
+                            CalendarTextButton(onClick = onAddToCalendar, label = "В календарь")
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                } else {
+                    Spacer(Modifier.height(10.dp))
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -641,10 +697,13 @@ private fun CompactDealCard(
     deal: Deal,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
+    onAddToCalendar: (() -> Unit)? = null,
 ) {
     val extra = LocalEgsExtraColors.current
     val isFree = deal.isFree
     val aspect = deal.imageAspectRatio.coerceIn(1.15f, 2.2f)
+    val now = Instant.now()
+    val end = deal.end?.takeIf { it.isAfter(now) }
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -726,6 +785,32 @@ private fun CompactDealCard(
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
+                    }
+                }
+                if (end != null) {
+                    Spacer(Modifier.height(4.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = Dates.deadlineText(end, now),
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, lineHeight = 14.sp),
+                            color = deadlineColor(end, now),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
+                        )
+                        if (onAddToCalendar != null) {
+                            IconButton(
+                                onClick = onAddToCalendar,
+                                modifier = Modifier.size(26.dp),
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_calendar),
+                                    contentDescription = "В календарь",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(15.dp),
+                                )
+                            }
+                        }
                     }
                 }
             }

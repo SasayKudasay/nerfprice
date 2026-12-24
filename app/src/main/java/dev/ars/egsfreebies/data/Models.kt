@@ -54,6 +54,8 @@ data class Deal(
     val requiresSubscription: Boolean = false,
     /** Цена пересчитана из другой валюты и помечена знаком «≈». */
     val isConverted: Boolean = false,
+    /** Срок окончания акции, если магазин его сообщает. */
+    val end: Instant? = null,
 )
 
 data class StoredFreebies(

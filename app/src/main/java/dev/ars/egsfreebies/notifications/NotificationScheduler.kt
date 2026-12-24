@@ -9,6 +9,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
+import dev.ars.egsfreebies.data.Deal
 import dev.ars.egsfreebies.data.Freebie
 import dev.ars.egsfreebies.data.SettingsStore
 import java.util.concurrent.TimeUnit
@@ -20,7 +21,6 @@ object NotificationScheduler {
     private const val QUIET_DEFER_PREFIX = "egs-freebies-quiet-"
     const val REMINDER_TAG = "egs-freebies-ending-reminder"
     private const val QUIET_TAG = "egs-freebies-quiet-defer"
-    const val REMINDER_WINDOW_MS = 2L * 60L * 60L * 1000L
 
     private fun networkConstraints(): Constraints =
         Constraints.Builder()
@@ -53,11 +53,6 @@ object NotificationScheduler {
             ExistingPeriodicWorkPolicy.UPDATE,
             periodic,
         )
-        if (!store.freebieNotificationsEnabled) {
-            workManager.cancelAllWorkByTag(REMINDER_TAG)
-            store.scheduledReminderWorkName = null
-            store.scheduledReminderAtMillis = 0L
-        }
         if (checkNow) checkNow(context)
     }
 
@@ -92,20 +87,22 @@ object NotificationScheduler {
     }
 
     /**
-     * Планирует одну отложенную проверку к моменту «за 2 часа до окончания»
-     * ближайшей активной раздачи. После срабатывания воркер сам планирует
-     * следующую. В тихие часы напоминание переносится на их окончание, если
-     * раздача ещё не закончилась.
+     * Планирует одну отложенную проверку к ближайшему моменту напоминания
+     * (за 24 часа или за 2 часа до окончания раздачи или скидки). После
+     * срабатывания воркер сам планирует следующую. В тихие часы напоминание
+     * переносится на их окончание, если срок ещё не истёк.
      */
     fun scheduleEndingReminders(
         context: Context,
-        current: List<Freebie>,
+        freebies: List<Freebie>,
+        discounts: List<Deal>,
         fromWorker: Boolean,
         nowMillis: Long = System.currentTimeMillis(),
     ) {
         val store = SettingsStore(context)
         val workManager = WorkManager.getInstance(context)
-        if (!store.freebieNotificationsEnabled) {
+        val anyEnabled = store.freebieNotificationsEnabled || store.discountNotificationsEnabled
+        if (!anyEnabled) {
             if (!fromWorker) {
                 workManager.cancelAllWorkByTag(REMINDER_TAG)
                 store.scheduledReminderWorkName = null
@@ -114,19 +111,30 @@ object NotificationScheduler {
             return
         }
 
+        val deadlines = ArrayList<Deadline>()
+        if (store.freebieNotificationsEnabled) {
+            freebies.mapTo(deadlines, Deadlines::fromFreebie)
+        }
+        if (store.discountNotificationsEnabled) {
+            for (deal in discounts) {
+                Deadlines.fromDeal(deal)?.let(deadlines::add)
+            }
+        }
+
         val alreadyReminded = store.getSeen(SettingsStore.REMINDED_ENDINGS)
         var nextAt: Long? = null
-        for (item in current) {
-            if (!store.isStoreNotificationsEnabled(item.store)) continue
-            val endMs = item.end.toEpochMilli()
+        for (deadline in deadlines) {
+            if (!store.isStoreNotificationsEnabled(deadline.store)) continue
+            val endMs = deadline.end.toEpochMilli()
             if (endMs <= nowMillis) continue
-            val rawTarget = endMs - REMINDER_WINDOW_MS
-            val dueNow = rawTarget <= nowMillis
-            if (dueNow && endingKey(item) in alreadyReminded) continue
-            val desired = if (dueNow) nowMillis else rawTarget
-            val allowed = store.nextAllowedMillis(desired)
-            if (allowed >= endMs) continue
-            if (nextAt == null || allowed < nextAt) nextAt = allowed
+            for (stage in Deadlines.STAGES) {
+                if (Deadlines.isDone(deadline, stage, alreadyReminded)) continue
+                val rawTarget = endMs - stage.leadMs
+                val desired = if (rawTarget <= nowMillis) nowMillis else rawTarget
+                val allowed = store.nextAllowedMillis(desired)
+                if (allowed >= endMs) continue
+                if (nextAt == null || allowed < nextAt) nextAt = allowed
+            }
         }
 
         val prevName = store.scheduledReminderWorkName
@@ -150,7 +158,4 @@ object NotificationScheduler {
         store.scheduledReminderWorkName = newName
         store.scheduledReminderAtMillis = nextAt
     }
-
-    internal fun endingKey(item: Freebie): String =
-        "${item.store.key}:${item.id}:${item.end.epochSecond}"
 }

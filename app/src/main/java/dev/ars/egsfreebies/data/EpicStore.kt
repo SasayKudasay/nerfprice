@@ -36,6 +36,15 @@ internal object EpicStore {
                 catalogNs {
                   mappings(pageType: "productHome") { pageSlug pageType }
                 }
+                promotions {
+                  promotionalOffers {
+                    promotionalOffers {
+                      startDate
+                      endDate
+                      discountSetting { discountType discountPercentage }
+                    }
+                  }
+                }
                 price(country: ${'$'}country) {
                   totalPrice {
                     originalPrice
@@ -123,7 +132,7 @@ internal object EpicStore {
             ?.optJSONObject("searchStore")
             ?.optJSONArray("elements")
             ?: throw ApiException("Неожиданный формат ответа Epic Games Store")
-        parseDiscounts(elements.objects(), LOCALE)
+        parseDiscounts(elements.objects(), LOCALE, Instant.now())
     }
 
     internal fun parseFreebies(
@@ -192,6 +201,7 @@ internal object EpicStore {
     internal fun parseDiscounts(
         elements: List<JSONObject>,
         locale: String,
+        now: Instant = Instant.now(),
         limit: Int = 30,
     ): List<Deal> {
         val lang = (locale.ifBlank { "en-US" }).substringBefore('-').lowercase(Locale.ROOT)
@@ -230,12 +240,37 @@ internal object EpicStore {
                     originalAmount = original / divisor,
                     finalAmount = final / divisor,
                     priceCurrency = currency,
+                    end = discountEnd(element, percent, now),
                 ),
             )
         }
         return items.sortedWith(
             compareBy<Deal> { -it.discountPercent }.thenBy { it.title.lowercase(Locale.ROOT) },
         ).take(limit)
+    }
+
+    /** Дата окончания текущей акции из promotions, если Epic её вернул. */
+    private fun discountEnd(element: JSONObject, percent: Int, now: Instant): Instant? {
+        val groups = element.optJSONObject("promotions")?.optJSONArray("promotionalOffers") ?: return null
+        var matched: Instant? = null
+        var fallback: Instant? = null
+        for (group in groups.objects()) {
+            val offers = group.optJSONArray("promotionalOffers") ?: continue
+            for (offer in offers.objects()) {
+                val discount = offer.optJSONObject("discountSetting") ?: continue
+                val offerPercent = discount.intOrNull("discountPercentage") ?: 0
+                if (offerPercent <= 0) continue
+                val start = Dates.parseIso(offer.stringOrNull("startDate")) ?: continue
+                val end = Dates.parseIso(offer.stringOrNull("endDate")) ?: continue
+                if (start.isAfter(now) || !now.isBefore(end)) continue
+                if (offerPercent == percent) {
+                    if (matched == null || end.isAfter(matched)) matched = end
+                } else if (fallback == null || end.isAfter(fallback)) {
+                    fallback = end
+                }
+            }
+        }
+        return matched ?: fallback
     }
 
     private fun pickImage(element: JSONObject, priority: Map<String, Int>): String? {

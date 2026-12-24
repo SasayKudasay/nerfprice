@@ -14,9 +14,11 @@ internal object Notifier {
     private const val CHANNEL_FREEBIES = "freebies"
     private const val CHANNEL_DISCOUNTS = "discounts"
     private const val CHANNEL_ENDING = "ending"
+    private const val CHANNEL_DISCOUNT_ENDING = "discount_ending"
     private const val ID_FREEBIES = 1001
     private const val ID_DISCOUNTS = 1002
     private const val ID_ENDING = 1003
+    private const val ID_DISCOUNT_ENDING = 1004
     private const val MAX_LINES = 5
 
     fun showFreebies(context: Context, current: List<String>, upcoming: List<String>) {
@@ -69,6 +71,42 @@ internal object Notifier {
     }
 
     fun showEndingSoon(context: Context, lines: List<String>) {
+        showDeadline(
+            context = context,
+            lines = lines,
+            channelId = CHANNEL_ENDING,
+            id = ID_ENDING,
+            iconRes = R.drawable.ic_gamepad,
+            titleSingle = "Раздача скоро закончится",
+            titleMany = "Раздачи скоро закончатся",
+            footer = "Успейте забрать до окончания раздачи.",
+        )
+    }
+
+    fun showDiscountEndingSoon(context: Context, lines: List<String>) {
+        showDeadline(
+            context = context,
+            lines = lines,
+            channelId = CHANNEL_DISCOUNT_ENDING,
+            id = ID_DISCOUNT_ENDING,
+            iconRes = R.drawable.ic_local_offer,
+            titleSingle = "Скидка скоро закончится",
+            titleMany = "Скидки скоро закончатся",
+            footer = "Успейте купить до окончания скидки.",
+        )
+    }
+
+    private fun showDeadline(
+        context: Context,
+        lines: List<String>,
+        channelId: String,
+        id: Int,
+        iconRes: Int,
+        titleSingle: String,
+        titleMany: String,
+        footer: String,
+    ) {
+        if (lines.isEmpty()) return
         ensureChannels(context)
         val shown = lines.take(MAX_LINES)
         val body = buildString {
@@ -78,11 +116,11 @@ internal object Notifier {
             }
             val rest = lines.size - shown.size
             if (rest > 0) append("\n…и ещё ").append(rest)
-            if (isNotEmpty()) append("\n\nУспейте забрать до окончания раздачи.")
+            append("\n\n").append(footer)
         }
-        val title = if (lines.size == 1) "Раздача скоро закончится" else "Раздачи скоро закончатся"
-        val summary = lines.firstOrNull()?.removePrefix("• ") ?: "Успейте забрать игру до окончания раздачи."
-        post(context, CHANNEL_ENDING, ID_ENDING, R.drawable.ic_gamepad, title, summary, body)
+        val title = if (lines.size == 1) titleSingle else titleMany
+        val summary = lines.firstOrNull()?.removePrefix("• ") ?: footer
+        post(context, channelId, id, iconRes, title, summary, body)
     }
 
     private fun post(
@@ -115,7 +153,7 @@ internal object Notifier {
             .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
-        if (channelId == CHANNEL_ENDING) {
+        if (channelId == CHANNEL_ENDING || channelId == CHANNEL_DISCOUNT_ENDING) {
             builder.setPriority(NotificationCompat.PRIORITY_HIGH)
         } else {
             builder.setPriority(NotificationCompat.PRIORITY_DEFAULT)
@@ -148,8 +186,15 @@ internal object Notifier {
             "Окончание раздач",
             NotificationManager.IMPORTANCE_HIGH,
         ).apply {
-            description = "Напоминания о раздачах, которые заканчиваются в ближайшие пару часов"
+            description = "Напоминания о раздачах, которые заканчиваются в ближайшие сутки или пару часов"
         }
-        manager.createNotificationChannels(listOf(freebies, discounts, ending))
+        val discountEnding = NotificationChannel(
+            CHANNEL_DISCOUNT_ENDING,
+            "Окончание скидок",
+            NotificationManager.IMPORTANCE_HIGH,
+        ).apply {
+            description = "Напоминания о скидках, которые заканчиваются в ближайшие сутки или пару часов"
+        }
+        manager.createNotificationChannels(listOf(freebies, discounts, ending, discountEnding))
     }
 }

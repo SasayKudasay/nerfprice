@@ -255,7 +255,7 @@ fun SettingsScreen(
                 SettingsSectionTitle(title = "Уведомления")
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Раздачи и скидки можно включить отдельно. Уведомления приходят только о новых позициях.",
+                    text = "Раздачи и скидки можно включить отдельно. Уведомления приходят о новых позициях и об окончании акций, срок которых известен.",
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -1164,11 +1164,11 @@ private fun HowItWorksCard(intervalHours: Int) {
             )
             InfoLine(
                 title = "Напоминания об окончании",
-                body = "За пару часов до конца временной раздачи Epic Games или Prime Gaming, если включены уведомления о раздачах.",
+                body = "За 24 часа и за 2 часа до конца временной раздачи Epic Games или Prime Gaming и скидки Epic Games или Steam, если магазин сообщает срок. Для этого должны быть включены уведомления соответствующего раздела.",
             )
             InfoLine(
                 title = "Тихие часы",
-                body = "Проверки и напоминания в это время переносятся на окончание тихих часов, если раздача ещё не закончилась.",
+                body = "Проверки и напоминания в это время переносятся на окончание тихих часов, если акция ещё не закончилась.",
             )
             InfoLine(
                 title = "Только новые позиции",
@@ -1227,6 +1227,10 @@ private fun DataSourcesCard() {
             InfoLine(
                 title = "GOG «Бесплатно»",
                 body = "Это бесплатные игры каталога GOG, а не временные раздачи.",
+            )
+            InfoLine(
+                title = "Сроки скидок",
+                body = "Epic Games и Steam сообщают дату окончания для части скидок; у остальных позиций, а также у GOG и Humble Bundle срок окончания неизвестен, поэтому для них нет таймера и напоминаний.",
             )
             InfoLine(
                 title = "Виджет рабочего стола",

@@ -14,7 +14,6 @@ import dev.ars.egsfreebies.data.StoreRegion
 import dev.ars.egsfreebies.data.StoreSnapshot
 import dev.ars.egsfreebies.data.StoresRepository
 import java.time.Instant
-import java.time.temporal.ChronoUnit
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -47,15 +46,17 @@ class NotificationsWorker(
         val now = Instant.ofEpochMilli(startedAt)
 
         if (wantFreebies) {
-            processFreebies(settings, snapshot, now)
+            processFreebies(settings, snapshot)
         }
         if (wantDiscounts) {
             processDiscounts(settings, snapshot)
         }
-        if (wantFreebies) {
+        if (wantFreebies || wantDiscounts) {
+            processEndingReminders(settings, snapshot, now, wantFreebies, wantDiscounts)
             NotificationScheduler.scheduleEndingReminders(
                 context = applicationContext,
-                current = snapshot.timedCurrent,
+                freebies = snapshot.timedCurrent,
+                discounts = snapshot.timedDeals,
                 fromWorker = true,
                 nowMillis = System.currentTimeMillis(),
             )
@@ -66,7 +67,6 @@ class NotificationsWorker(
     private fun processFreebies(
         settings: SettingsStore,
         snapshot: StoreSnapshot,
-        now: Instant,
     ) {
         val currentLines = ArrayList<String>()
         val upcomingLines = ArrayList<String>()
@@ -128,33 +128,69 @@ class NotificationsWorker(
         if (currentLines.isNotEmpty() || upcomingLines.isNotEmpty()) {
             Notifier.showFreebies(applicationContext, currentLines, upcomingLines)
         }
-
-        processEndingReminders(settings, snapshot, now)
     }
 
     private fun processEndingReminders(
         settings: SettingsStore,
         snapshot: StoreSnapshot,
         now: Instant,
+        wantFreebies: Boolean,
+        wantDiscounts: Boolean,
     ) {
         val previouslyReminded = settings.getSeen(SettingsStore.REMINDED_ENDINGS)
-        val windowEnd = now.plus(2, ChronoUnit.HOURS)
-        val nextReminded = HashSet<String>()
-        val lines = ArrayList<String>()
+        val allDeadlines = ArrayList<Deadline>()
+        snapshot.timedCurrent.mapTo(allDeadlines, Deadlines::fromFreebie)
+        snapshot.timedDeals.mapNotNullTo(allDeadlines, Deadlines::fromDeal)
 
-        for (item in snapshot.timedCurrent) {
-            val key = endingKey(item)
-            if (key in previouslyReminded) nextReminded.add(key)
-            if (!settings.isStoreNotificationsEnabled(item.store)) continue
-            if (!item.end.isAfter(now) || item.end.isAfter(windowEnd)) continue
-            if (key in previouslyReminded) continue
-            nextReminded.add(key)
-            lines.add("• ${item.title} (${item.store.shortLabel}) — до ${item.endText}")
+        // Ключи уже отправленных напоминаний сохраняем, только пока срок ещё актуален.
+        val nextReminded = HashSet<String>()
+        for (deadline in allDeadlines) {
+            if (!deadline.end.isAfter(now)) continue
+            for (stage in Deadlines.STAGES) {
+                val key = Deadlines.key(deadline, stage)
+                if (Deadlines.isDone(deadline, stage, previouslyReminded)) nextReminded.add(key)
+            }
         }
-        // Ключи уже отправленных напоминаний сохраняем, только пока раздача ещё актуальна.
+
+        val freebieLines = ArrayList<String>()
+        val discountLines = ArrayList<String>()
+        val twoHourStage = Deadlines.STAGES.firstOrNull { it.key == "2h" }
+        val dayStage = Deadlines.STAGES.firstOrNull { it.key == "24h" }
+
+        for (deadline in allDeadlines) {
+            if (!deadline.end.isAfter(now)) continue
+            val categoryEnabled = when (deadline.kind) {
+                DeadlineKind.FREEBIE -> wantFreebies
+                DeadlineKind.DISCOUNT -> wantDiscounts
+            }
+            if (!categoryEnabled) continue
+            if (!settings.isStoreNotificationsEnabled(deadline.store)) continue
+
+            val endMs = deadline.end.toEpochMilli()
+            val nowMs = now.toEpochMilli()
+            val dueStage = Deadlines.STAGES.firstOrNull { stage ->
+                !Deadlines.isDone(deadline, stage, previouslyReminded) &&
+                    nowMs >= endMs - stage.leadMs
+            } ?: continue
+
+            nextReminded.add(Deadlines.key(deadline, dueStage))
+            // Если отправляем срочное напоминание, суточное уже не потребуется.
+            if (dueStage == twoHourStage && dayStage != null) {
+                nextReminded.add(Deadlines.key(deadline, dayStage))
+            }
+            val line = Deadlines.line(deadline, now)
+            when (deadline.kind) {
+                DeadlineKind.FREEBIE -> freebieLines.add(line)
+                DeadlineKind.DISCOUNT -> discountLines.add(line)
+            }
+        }
+
         settings.putSeen(SettingsStore.REMINDED_ENDINGS, nextReminded)
-        if (lines.isNotEmpty()) {
-            Notifier.showEndingSoon(applicationContext, lines)
+        if (freebieLines.isNotEmpty()) {
+            Notifier.showEndingSoon(applicationContext, freebieLines)
+        }
+        if (discountLines.isNotEmpty()) {
+            Notifier.showDiscountEndingSoon(applicationContext, discountLines)
         }
     }
 
@@ -214,8 +250,6 @@ class NotificationsWorker(
 
     private fun discountLine(deal: Deal): String =
         "• ${deal.title} (${deal.store.shortLabel}) — −${deal.discountPercent}%, ${deal.finalPrice}"
-
-    private fun endingKey(item: Freebie): String = NotificationScheduler.endingKey(item)
 
     companion object {
         const val KEY_IGNORE_QUIET = "ignore_quiet"

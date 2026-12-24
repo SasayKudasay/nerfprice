@@ -79,6 +79,11 @@ data class EgsUiState(
 
     /** Все временные раздачи, которые идут прямо сейчас. */
     val timedCurrent: List<Freebie> get() = current + primeCurrent
+
+    /** Скидки и бесплатные позиции с известным сроком окончания. */
+    val timedDeals: List<Deal>
+        get() = (epicDiscounts + steamFree + steamDiscounts + gogFree + gogDiscounts + humbleDiscounts)
+            .filter { it.end != null }
 }
 
 class EgsViewModel(application: Application) : AndroidViewModel(application) {
@@ -198,7 +203,8 @@ class EgsViewModel(application: Application) : AndroidViewModel(application) {
                     DataCache.save(getApplication(), snapshot, region, targetCurrency)
                     NotificationScheduler.scheduleEndingReminders(
                         context = getApplication(),
-                        current = snapshot.timedCurrent,
+                        freebies = snapshot.timedCurrent,
+                        discounts = snapshot.timedDeals,
                         fromWorker = false,
                     )
                 }
@@ -216,12 +222,14 @@ class EgsViewModel(application: Application) : AndroidViewModel(application) {
         settings.freebieNotificationsEnabled = enabled
         _state.update { it.copy(freebieNotificationsEnabled = enabled) }
         NotificationScheduler.sync(getApplication(), checkNow = enabled)
+        rescheduleEndingReminders()
     }
 
     fun setDiscountNotifications(enabled: Boolean) {
         settings.discountNotificationsEnabled = enabled
         _state.update { it.copy(discountNotificationsEnabled = enabled) }
         NotificationScheduler.sync(getApplication(), checkNow = enabled)
+        rescheduleEndingReminders()
     }
 
     fun setStoreNotifications(store: StoreId, enabled: Boolean) {
@@ -229,14 +237,7 @@ class EgsViewModel(application: Application) : AndroidViewModel(application) {
         _state.update { old ->
             old.copy(storeNotifications = old.storeNotifications + (store to enabled))
         }
-        val current = _state.value
-        if (current.freebieNotificationsEnabled) {
-            NotificationScheduler.scheduleEndingReminders(
-                context = getApplication(),
-                current = current.timedCurrent,
-                fromWorker = false,
-            )
-        }
+        rescheduleEndingReminders()
     }
 
     fun setRegionOverride(countryCode: String?) {
@@ -418,10 +419,10 @@ class EgsViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun rescheduleEndingReminders() {
         val current = _state.value
-        if (!current.freebieNotificationsEnabled) return
         NotificationScheduler.scheduleEndingReminders(
             context = getApplication(),
-            current = current.timedCurrent,
+            freebies = current.timedCurrent,
+            discounts = current.timedDeals,
             fromWorker = false,
         )
     }

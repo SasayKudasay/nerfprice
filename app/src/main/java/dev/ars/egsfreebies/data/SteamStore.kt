@@ -1,17 +1,29 @@
 package dev.ars.egsfreebies.data
 
 import android.text.Html
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import org.json.JSONObject
+import java.time.Instant
 import java.util.Locale
 
 internal object SteamStore {
     private const val SEARCH_URL = "https://store.steampowered.com/search/results/"
+    private const val FEATURED_URL = "https://store.steampowered.com/api/featuredcategories"
     private const val LANGUAGE = "russian"
     private const val STEAM_FREE_LIMIT = 50
     private const val STEAM_DISCOUNT_LIMIT = 30
+    private const val EXPIRATION_CACHE_MS = 2L * 60L * 1000L
+
+    private data class ExpirationCache(val country: String, val loadedAt: Long, val values: Map<String, Instant>)
+    private val expirationMutex = Mutex()
+
+    @Volatile
+    private var expirationCache: ExpirationCache? = null
 
     private val ROW_RE = Regex(
         """<a[^>]+class="[^"]*search_result_row[^"]*"[^>]*>.*?</a>""",
@@ -28,17 +40,89 @@ internal object SteamStore {
     private val TAGS = Regex("<[^>]+>")
     private val SPACES = Regex("\\s+")
 
-    suspend fun fetchFree(country: String): List<Deal> = search(
-        country = country,
-        extra = mapOf("start" to "0", "count" to STEAM_FREE_LIMIT.toString(), "maxprice" to "free", "specials" to "1"),
-        freeOnly = true,
+    suspend fun fetchFree(country: String): List<Deal> = applyExpirations(
+        search(
+            country = country,
+            extra = mapOf("start" to "0", "count" to STEAM_FREE_LIMIT.toString(), "maxprice" to "free", "specials" to "1"),
+            freeOnly = true,
+        ),
+        loadExpirations(country),
     )
 
-    suspend fun fetchDiscounts(country: String): List<Deal> = search(
-        country = country,
-        extra = mapOf("start" to "0", "count" to STEAM_DISCOUNT_LIMIT.toString(), "specials" to "1"),
-        freeOnly = false,
+    suspend fun fetchDiscounts(country: String): List<Deal> = applyExpirations(
+        search(
+            country = country,
+            extra = mapOf("start" to "0", "count" to STEAM_DISCOUNT_LIMIT.toString(), "specials" to "1"),
+            freeOnly = false,
+        ),
+        loadExpirations(country),
     )
+
+    /**
+     * Steam отдаёт срок окончания скидки только для специальных предложений
+     * из featuredcategories (до 10 позиций). Для остальных карточек срок
+     * остаётся неизвестным — это не должно ломать загрузку списка.
+     */
+    private suspend fun loadExpirations(country: String): Map<String, Instant> {
+        val key = country.lowercase(Locale.ROOT)
+        val cached = expirationCache
+        if (cached != null && cached.country == key && System.currentTimeMillis() - cached.loadedAt in 0..EXPIRATION_CACHE_MS) {
+            return cached.values
+        }
+        return expirationMutex.withLock {
+            val current = expirationCache
+            if (current != null && current.country == key && System.currentTimeMillis() - current.loadedAt in 0..EXPIRATION_CACHE_MS) {
+                return@withLock current.values
+            }
+            val values = try {
+                fetchExpirations(country)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                emptyMap()
+            }
+            expirationCache = ExpirationCache(key, System.currentTimeMillis(), values)
+            values
+        }
+    }
+
+    private suspend fun fetchExpirations(country: String): Map<String, Instant> = Http.withRetry {
+        val url = FEATURED_URL.toHttpUrl().newBuilder()
+            .addQueryParameter("cc", country)
+            .addQueryParameter("l", LANGUAGE)
+            .build()
+        val request = Request.Builder()
+            .url(url)
+            .header("User-Agent", Http.USER_AGENT)
+            .header("Accept", "application/json")
+            .build()
+        val payload = JSONObject(Http.execute(request))
+        val items = payload.optJSONObject("specials")?.optJSONArray("items")
+            ?: return@withRetry emptyMap()
+        val now = Instant.now()
+        val result = HashMap<String, Instant>()
+        for (item in items.objects()) {
+            val id = item.longOrNull("id")?.toString() ?: continue
+            val expiration = item.longOrNull("discount_expiration") ?: continue
+            if (expiration <= 0L) continue
+            val end = Instant.ofEpochSecond(expiration)
+            if (end.isAfter(now)) result[id] = end
+        }
+        result
+    }
+
+    private fun applyExpirations(deals: List<Deal>, expirations: Map<String, Instant>): List<Deal> {
+        if (expirations.isEmpty()) return deals
+        val now = Instant.now()
+        return deals.map { deal ->
+            if (deal.end != null) {
+                deal
+            } else {
+                val end = expirations[deal.id]
+                if (end != null && end.isAfter(now)) deal.copy(end = end) else deal
+            }
+        }
+    }
 
     private suspend fun search(
         country: String,
