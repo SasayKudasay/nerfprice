@@ -9,6 +9,7 @@ data class AppRelease(
     val notes: String,
     val htmlUrl: String,
     val apkUrl: String,
+    val apkName: String,
     val apkSize: Long?,
     val sha256: String?,
 )

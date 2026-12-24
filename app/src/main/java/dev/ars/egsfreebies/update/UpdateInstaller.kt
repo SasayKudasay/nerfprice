@@ -53,7 +53,7 @@ internal object UpdateInstaller {
             setDataAndType(uri, APK_MIME)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            clipData = ClipData.newRawUri("NerfPrice.apk", uri)
+            clipData = ClipData.newRawUri(file.name, uri)
         }
         return try {
             context.startActivity(intent)

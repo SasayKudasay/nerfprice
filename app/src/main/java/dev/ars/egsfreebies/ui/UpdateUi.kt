@@ -753,7 +753,7 @@ internal fun UpdateDialog(
                             Spacer(Modifier.width(9.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "NerfPrice.apk",
+                                    text = release.apkName,
                                     style = MaterialTheme.typography.titleSmall.copy(
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.SemiBold,

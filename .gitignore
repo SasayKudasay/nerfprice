@@ -14,5 +14,5 @@ keystore.properties
 
 # Локальные артефакты сборки (APK публикуется в GitHub Releases)
 NerfPrice.apk
-NerfPrice-unsigned.apk
+NerfPrice-*.apk
 egs-freebies-android.apk

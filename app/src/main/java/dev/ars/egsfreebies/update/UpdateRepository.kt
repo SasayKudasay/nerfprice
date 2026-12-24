@@ -26,7 +26,7 @@ import java.util.concurrent.TimeUnit
 
 internal object UpdateRepository {
     private const val RELEASES_API = "https://api.github.com/repos/SasayKudasay/nerfprice/releases/latest"
-    private const val APK_NAME = "NerfPrice.apk"
+    private const val LEGACY_APK_NAME = "NerfPrice.apk"
     private val SHA256_PATTERN = Regex("""(?i)\bSHA-?256\b[^\n]*?([a-f0-9]{64})""")
     private const val PROGRESS_INTERVAL_NANOS = 80_000_000L
 
@@ -46,15 +46,18 @@ internal object UpdateRepository {
         val payload = JSONObject(Http.execute(request))
         val tag = payload.stringOrNull("tag_name")?.trim().orEmpty()
         if (tag.isEmpty()) throw ApiException("В ответе GitHub нет тега релиза")
+        val version = AppVersion.normalize(tag)
+        val expectedApkName = "NerfPrice-$version.apk"
         val assets = payload.optJSONArray("assets")?.objects().orEmpty()
-        val apk = assets.firstOrNull { it.stringOrNull("name").equals(APK_NAME, ignoreCase = true) }
-            ?: throw ApiException("В релизе $tag нет файла $APK_NAME")
+        val apk = assets.firstOrNull { it.stringOrNull("name").equals(expectedApkName, ignoreCase = true) }
+            ?: assets.firstOrNull { it.stringOrNull("name").equals(LEGACY_APK_NAME, ignoreCase = true) }
+            ?: throw ApiException("В релизе $tag нет файла $expectedApkName")
+        val apkName = apk.stringOrNull("name")?.trim().orEmpty().ifEmpty { expectedApkName }
         val apkUrl = apk.stringOrNull("browser_download_url")?.trim().orEmpty()
         if (!isAllowedDownloadUrl(apkUrl)) {
             throw ApiException("GitHub вернул некорректную ссылку на APK")
         }
         val body = payload.stringOrNull("body").orEmpty()
-        val version = AppVersion.normalize(tag)
         val title = payload.stringOrNull("name")?.trim().takeUnless { it.isNullOrEmpty() }
             ?: "NerfPrice $version"
         val htmlUrl = payload.stringOrNull("html_url")?.trim().orEmpty()
@@ -66,6 +69,7 @@ internal object UpdateRepository {
             notes = body,
             htmlUrl = htmlUrl,
             apkUrl = apkUrl,
+            apkName = apkName,
             apkSize = apk.longOrNull("size")?.takeIf { it > 0L },
             sha256 = SHA256_PATTERN.find(body)?.groupValues?.getOrNull(1)?.lowercase(Locale.ROOT),
         )

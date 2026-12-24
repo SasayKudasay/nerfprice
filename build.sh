@@ -34,15 +34,23 @@ fi
 
 "$GRADLE" assembleRelease --console=plain
 
+VERSION_NAME="$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n1)"
+if [ -z "$VERSION_NAME" ]; then
+  echo "Не удалось определить versionName из app/build.gradle.kts" >&2
+  exit 1
+fi
+APK_NAME="NerfPrice-$VERSION_NAME.apk"
+UNSIGNED_NAME="NerfPrice-$VERSION_NAME-unsigned.apk"
+
 OUT="app/build/outputs/apk/release"
 if [ -f "$OUT/app-release.apk" ]; then
-  cp "$OUT/app-release.apk" NerfPrice.apk
-  echo "Готово: NerfPrice.apk"
-  ls -lh NerfPrice.apk
+  cp "$OUT/app-release.apk" "$APK_NAME"
+  echo "Готово: $APK_NAME"
+  ls -lh "$APK_NAME"
 elif [ -f "$OUT/app-release-unsigned.apk" ]; then
-  cp "$OUT/app-release-unsigned.apk" NerfPrice-unsigned.apk
-  echo "keystore.properties не найден — собран неподписанный APK: NerfPrice-unsigned.apk"
-  ls -lh NerfPrice-unsigned.apk
+  cp "$OUT/app-release-unsigned.apk" "$UNSIGNED_NAME"
+  echo "keystore.properties не найден — собран неподписанный APK: $UNSIGNED_NAME"
+  ls -lh "$UNSIGNED_NAME"
 else
   echo "Не найден выходной APK в $OUT" >&2
   exit 1
