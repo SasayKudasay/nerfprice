@@ -5,10 +5,15 @@
 Пакет: `dev.ars.egsfreebies` · Название: **NerfPrice** · Версия: `1.5.0` (`versionCode 6`)
 
 <p align="center">
-  <img src="preview/verification/app-main.png" width="220" alt="Главный экран NerfPrice">
-  <img src="preview/verification/app-discounts.png" width="220" alt="Скидки Epic Games с поиском, фильтром и сортировкой">
-  <img src="preview/verification/app-dark.png" width="220" alt="Тёмная тема">
-  <img src="preview/verification/app-settings.png" width="220" alt="Настройки региона, валюты и уведомлений">
+  <img src="preview/screenshots/01-free-now.png" width="180" alt="Бесплатные раздачи сейчас">
+  <img src="preview/screenshots/02-steam-discounts.png" width="180" alt="Скидки Steam с поиском, фильтром и сортировкой">
+  <img src="preview/screenshots/03-epic-discounts.png" width="180" alt="Скидки Epic Games со сроками окончания">
+  <img src="preview/screenshots/04-prime-free.png" width="180" alt="Бесплатные игры Prime Gaming">
+</p>
+<p align="center">
+  <img src="preview/screenshots/05-settings-region.png" width="180" alt="Настройки региона и валюты">
+  <img src="preview/screenshots/06-settings-notifications.png" width="180" alt="Настройки уведомлений">
+  <img src="preview/screenshots/07-settings-appearance.png" width="180" alt="Настройки внешнего вида и обновления">
 </p>
 <p align="center">
   <img src="preview/verification/app-widget-light.png" width="330" alt="Виджет NerfPrice (светлая тема)">
