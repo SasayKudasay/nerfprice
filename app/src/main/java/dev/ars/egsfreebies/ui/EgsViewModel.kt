@@ -5,6 +5,7 @@ import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dev.ars.egsfreebies.data.Currencies
+import dev.ars.egsfreebies.data.DISCOUNT_PAGE_SIZE
 import dev.ars.egsfreebies.data.DataCache
 import dev.ars.egsfreebies.data.Dates
 import dev.ars.egsfreebies.data.Deal
@@ -15,6 +16,7 @@ import dev.ars.egsfreebies.data.RegionSelection
 import dev.ars.egsfreebies.data.SettingsStore
 import dev.ars.egsfreebies.data.StoreId
 import dev.ars.egsfreebies.data.StoreRegion
+import dev.ars.egsfreebies.data.StoreSnapshot
 import dev.ars.egsfreebies.data.StoresRepository
 import dev.ars.egsfreebies.data.ThemeMode
 import dev.ars.egsfreebies.data.IconVariant
@@ -36,6 +38,13 @@ import java.io.File
 import java.time.Instant
 import java.util.Locale
 
+/** Состояние постраничной подгрузки скидок магазина: offset — сколько записей API уже просмотрено. */
+data class DiscountPaging(
+    val offset: Int = 0,
+    val hasMore: Boolean = false,
+    val loading: Boolean = false,
+)
+
 data class EgsUiState(
     val loaded: Boolean = false,
     val refreshing: Boolean = false,
@@ -49,6 +58,7 @@ data class EgsUiState(
     val gogFree: List<Deal> = emptyList(),
     val gogDiscounts: List<Deal> = emptyList(),
     val humbleDiscounts: List<Deal> = emptyList(),
+    val discountPaging: Map<StoreId, DiscountPaging> = emptyMap(),
     val epicFreebiesError: String? = null,
     val primeFreebiesError: String? = null,
     val epicDiscountsError: String? = null,
@@ -187,6 +197,7 @@ class EgsViewModel(application: Application) : AndroidViewModel(application) {
                         gogFree = if (snapshot.gogFreeError == null) snapshot.gogFree else old.gogFree,
                         gogDiscounts = if (snapshot.gogDiscountsError == null) snapshot.gogDiscounts else old.gogDiscounts,
                         humbleDiscounts = if (snapshot.humbleDiscountsError == null) snapshot.humbleDiscounts else old.humbleDiscounts,
+                        discountPaging = discountPagingAfterRefresh(old.discountPaging, snapshot),
                         epicFreebiesError = snapshot.epicFreebiesError,
                         primeFreebiesError = snapshot.primeFreebiesError,
                         epicDiscountsError = snapshot.epicDiscountsError,
@@ -212,10 +223,86 @@ class EgsViewModel(application: Application) : AndroidViewModel(application) {
                 throw e
             } catch (e: Exception) {
                 if (generation == refreshGeneration) {
-                    _state.update { it.copy(loaded = true, refreshing = false) }
+                    _state.update {
+                        it.copy(
+                            loaded = true,
+                            refreshing = false,
+                            discountPaging = it.discountPaging.mapValues { (_, paging) -> paging.copy(loading = false) },
+                        )
+                    }
                 }
             }
         }
+    }
+
+    fun loadMoreDiscounts(store: StoreId) {
+        val current = _state.value
+        val region = current.region ?: return
+        val paging = current.discountPaging[store] ?: return
+        if (!paging.hasMore || paging.loading || current.refreshing) return
+        val generation = refreshGeneration
+        _state.update { old ->
+            old.copy(discountPaging = old.discountPaging + (store to paging.copy(loading = true)))
+        }
+        viewModelScope.launch {
+            val targetCurrency = settings.currencyOverride
+            val rates = if (targetCurrency != null) ExchangeRates.load(getApplication()) else null
+            val result = repository.fetchDiscountsPage(store, region, paging.offset)
+            if (generation != refreshGeneration) return@launch
+            _state.update { old ->
+                result.fold(
+                    onSuccess = { page ->
+                        val target = PriceConverter.normalizeTarget(targetCurrency)
+                        val incoming = if (target != null && rates != null && rates[target] != null) {
+                            PriceConverter.convertDeals(page.deals, target, rates)
+                        } else {
+                            page.deals
+                        }
+                        val nextPaging = DiscountPaging(
+                            offset = paging.offset + page.scanned,
+                            hasMore = page.scanned >= DISCOUNT_PAGE_SIZE,
+                        )
+                        old.withDiscountDeals(store, mergeDeals(old.discountDeals(store), incoming), error = null)
+                            .copy(discountPaging = old.discountPaging + (store to nextPaging))
+                    },
+                    onFailure = { error ->
+                        val failedPaging = paging.copy(loading = false)
+                        old.withDiscountDeals(store, old.discountDeals(store), repository.friendlyError(error))
+                            .copy(discountPaging = old.discountPaging + (store to failedPaging))
+                    },
+                )
+            }
+        }
+    }
+
+    private fun discountPagingAfterRefresh(
+        old: Map<StoreId, DiscountPaging>,
+        snapshot: StoreSnapshot,
+    ): Map<StoreId, DiscountPaging> = PAGED_DISCOUNT_STORES.associateWith { store ->
+        val scanned = snapshot.discountScanned[store]
+        when {
+            scanned != null -> DiscountPaging(offset = scanned, hasMore = scanned >= DISCOUNT_PAGE_SIZE)
+            else -> old[store]?.copy(loading = false) ?: DiscountPaging()
+        }
+    }
+
+    private fun EgsUiState.discountDeals(store: StoreId): List<Deal> = when (store) {
+        StoreId.EPIC -> epicDiscounts
+        StoreId.STEAM -> steamDiscounts
+        StoreId.GOG -> gogDiscounts
+        else -> emptyList()
+    }
+
+    private fun EgsUiState.withDiscountDeals(store: StoreId, deals: List<Deal>, error: String?): EgsUiState = when (store) {
+        StoreId.EPIC -> copy(epicDiscounts = deals, epicDiscountsError = error)
+        StoreId.STEAM -> copy(steamDiscounts = deals, steamDiscountsError = error)
+        StoreId.GOG -> copy(gogDiscounts = deals, gogDiscountsError = error)
+        else -> this
+    }
+
+    private fun mergeDeals(existing: List<Deal>, incoming: List<Deal>): List<Deal> {
+        val seen = existing.mapTo(HashSet()) { it.id }
+        return existing + incoming.filter { seen.add(it.id) }
     }
 
     fun setFreebieNotifications(enabled: Boolean) {
@@ -273,6 +360,7 @@ class EgsViewModel(application: Application) : AndroidViewModel(application) {
                 gogFree = emptyList(),
                 gogDiscounts = emptyList(),
                 humbleDiscounts = emptyList(),
+                discountPaging = emptyMap(),
                 epicFreebiesError = null,
                 primeFreebiesError = null,
                 epicDiscountsError = null,
@@ -517,5 +605,6 @@ class EgsViewModel(application: Application) : AndroidViewModel(application) {
 
     companion object {
         private const val STALE_AFTER_MS = 5 * 60 * 1000L
+        private val PAGED_DISCOUNT_STORES = listOf(StoreId.EPIC, StoreId.STEAM, StoreId.GOG)
     }
 }

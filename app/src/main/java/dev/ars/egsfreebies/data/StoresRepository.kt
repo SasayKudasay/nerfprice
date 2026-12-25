@@ -21,6 +21,8 @@ data class StoreSnapshot(
     val gogFree: List<Deal> = emptyList(),
     val gogDiscounts: List<Deal> = emptyList(),
     val humbleDiscounts: List<Deal> = emptyList(),
+    /** Сколько записей API вернул в первой странице скидок (для подгрузки следующих). */
+    val discountScanned: Map<StoreId, Int> = emptyMap(),
     val epicFreebiesError: String? = null,
     val primeFreebiesError: String? = null,
     val epicDiscountsError: String? = null,
@@ -71,18 +73,26 @@ class StoresRepository {
         val humbleResult = humbleDiscounts.await()
         val freebies = freebiesResult.getOrNull()
         val prime = primeResult.getOrNull()
+        val epicPage = discountsResult.getOrNull()
+        val steamPage = steamDiscountsResult.getOrNull()
+        val gogPage = gogDiscountsResult.getOrNull()
 
         StoreSnapshot(
             current = freebies?.current.orEmpty(),
             upcoming = freebies?.upcoming.orEmpty(),
             primeCurrent = prime?.current.orEmpty(),
             primeUpcoming = prime?.upcoming.orEmpty(),
-            epicDiscounts = discountsResult.getOrNull().orEmpty(),
+            epicDiscounts = epicPage?.deals.orEmpty(),
             steamFree = steamFreeResult.getOrNull().orEmpty(),
-            steamDiscounts = steamDiscountsResult.getOrNull().orEmpty(),
+            steamDiscounts = steamPage?.deals.orEmpty(),
             gogFree = gogFreeResult.getOrNull().orEmpty(),
-            gogDiscounts = gogDiscountsResult.getOrNull().orEmpty(),
+            gogDiscounts = gogPage?.deals.orEmpty(),
             humbleDiscounts = humbleResult.getOrNull().orEmpty(),
+            discountScanned = listOfNotNull(
+                epicPage?.let { StoreId.EPIC to it.scanned },
+                steamPage?.let { StoreId.STEAM to it.scanned },
+                gogPage?.let { StoreId.GOG to it.scanned },
+            ).toMap(),
             epicFreebiesError = freebiesResult.exceptionOrNull()?.let(::friendlyError),
             primeFreebiesError = primeResult.exceptionOrNull()?.let(::friendlyError),
             epicDiscountsError = discountsResult.exceptionOrNull()?.let(::friendlyError),
@@ -94,6 +104,16 @@ class StoresRepository {
         )
     }
 
+    suspend fun fetchDiscountsPage(store: StoreId, region: RegionSelection, offset: Int): Result<DealsPage> =
+        capture("скидки ${store.label}") {
+            when (store) {
+                StoreId.EPIC -> EpicStore.fetchDiscounts(region.countryCode, offset)
+                StoreId.STEAM -> SteamStore.fetchDiscounts(region.countryCode, offset)
+                StoreId.GOG -> GogStore.fetchDiscounts(region, offset)
+                else -> throw ApiException("Для ${store.label} нет постраничной загрузки скидок")
+            }
+        }
+
     private suspend fun <T> capture(section: String, block: suspend () -> T): Result<T> = try {
         Result.success(block())
     } catch (e: CancellationException) {
@@ -103,7 +123,7 @@ class StoresRepository {
         Result.failure(e)
     }
 
-    private fun friendlyError(error: Throwable): String = when (error) {
+    fun friendlyError(error: Throwable): String = when (error) {
         is HttpException -> "Сервер вернул ошибку HTTP ${error.code}."
         is UnknownHostException -> "Нет подключения к интернету."
         is SocketTimeoutException -> "Сервер не ответил вовремя."

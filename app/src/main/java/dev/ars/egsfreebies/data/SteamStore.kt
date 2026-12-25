@@ -16,7 +16,6 @@ internal object SteamStore {
     private const val FEATURED_URL = "https://store.steampowered.com/api/featuredcategories"
     private const val LANGUAGE = "russian"
     private const val STEAM_FREE_LIMIT = 50
-    private const val STEAM_DISCOUNT_LIMIT = 30
     private const val EXPIRATION_CACHE_MS = 2L * 60L * 1000L
 
     private data class ExpirationCache(val country: String, val loadedAt: Long, val values: Map<String, Instant>)
@@ -45,18 +44,20 @@ internal object SteamStore {
             country = country,
             extra = mapOf("start" to "0", "count" to STEAM_FREE_LIMIT.toString(), "maxprice" to "free", "specials" to "1"),
             freeOnly = true,
-        ),
+        ).deals,
         loadExpirations(country),
     )
 
-    suspend fun fetchDiscounts(country: String): List<Deal> = applyExpirations(
-        search(
+    suspend fun fetchDiscounts(country: String, offset: Int = 0): DealsPage {
+        val page = search(
             country = country,
-            extra = mapOf("start" to "0", "count" to STEAM_DISCOUNT_LIMIT.toString(), "specials" to "1"),
+            extra = mapOf("start" to offset.toString(), "count" to DISCOUNT_PAGE_SIZE.toString(), "specials" to "1"),
             freeOnly = false,
-        ),
-        loadExpirations(country),
-    )
+        )
+        val deals = applyExpirations(page.deals, loadExpirations(country))
+            .sortedWith(compareBy<Deal> { -it.discountPercent }.thenBy { it.title.lowercase(Locale.ROOT) })
+        return DealsPage(deals, page.scanned)
+    }
 
     /**
      * Steam отдаёт срок окончания скидки только для специальных предложений
@@ -128,7 +129,7 @@ internal object SteamStore {
         country: String,
         extra: Map<String, String>,
         freeOnly: Boolean,
-    ): List<Deal> = Http.withRetry {
+    ): DealsPage = Http.withRetry {
         val cc = country.lowercase(Locale.ROOT)
         val request = Request.Builder()
             .url(buildUrl(extra, cc))
@@ -144,9 +145,8 @@ internal object SteamStore {
         for (item in parseRows(html, country = country)) {
             if (item.isFree != freeOnly || !seen.add(item.id)) continue
             result.add(item)
-            if (!freeOnly && result.size >= STEAM_DISCOUNT_LIMIT) break
         }
-        result
+        DealsPage(result, ROW_RE.findAll(html).count())
     }
 
     private fun buildUrl(extra: Map<String, String>, country: String): HttpUrl {

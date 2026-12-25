@@ -13,7 +13,6 @@ import kotlin.math.roundToInt
 internal object GogStore {
     private const val CATALOG_URL = "https://catalog.gog.com/v1/catalog"
     private const val LOCALE = "ru-RU"
-    private const val DISCOUNT_LIMIT = 30
     private const val FREE_CANDIDATES_LIMIT = 60
     private const val FREE_RESULT_LIMIT = 20
 
@@ -21,11 +20,12 @@ internal object GogStore {
         "(?i)\\b(demo|prologue|playtest|benchmark|soundtrack|artbook|starter pack|upgrade|dlc|test)\\b|demo$",
     )
 
-    suspend fun fetchDiscounts(region: RegionSelection): List<Deal> = Http.withRetry {
+    suspend fun fetchDiscounts(region: RegionSelection, offset: Int = 0): DealsPage = Http.withRetry {
         val products = fetchProducts(
             region = region,
             params = mapOf(
-                "limit" to "48",
+                "limit" to DISCOUNT_PAGE_SIZE.toString(),
+                "page" to (offset / DISCOUNT_PAGE_SIZE + 1).toString(),
                 "order" to "desc:discount",
                 "productType" to "in:game",
             ),
@@ -69,9 +69,12 @@ internal object GogStore {
                 ),
             )
         }
-        deals.sortedWith(
-            compareBy<Deal> { -it.discountPercent }.thenBy { it.title.lowercase(Locale.ROOT) },
-        ).take(DISCOUNT_LIMIT)
+        DealsPage(
+            deals.sortedWith(
+                compareBy<Deal> { -it.discountPercent }.thenBy { it.title.lowercase(Locale.ROOT) },
+            ),
+            products.size,
+        )
     }
 
     suspend fun fetchFree(region: RegionSelection): List<Deal> = Http.withRetry {

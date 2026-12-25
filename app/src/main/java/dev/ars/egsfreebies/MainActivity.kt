@@ -50,6 +50,7 @@ class MainActivity : ComponentActivity() {
                         state = state,
                         updateState = updateState,
                         onRefresh = { viewModel.refresh() },
+                        onLoadMoreDiscounts = viewModel::loadMoreDiscounts,
                         onCheckForUpdates = viewModel::checkForUpdates,
                         onDownloadUpdate = viewModel::downloadUpdate,
                         onCancelDownload = viewModel::cancelDownload,

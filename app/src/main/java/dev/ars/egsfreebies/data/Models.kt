@@ -58,6 +58,14 @@ data class Deal(
     val end: Instant? = null,
 )
 
+const val DISCOUNT_PAGE_SIZE = 30
+
+/** Страница скидок: deals — позиции после разбора, scanned — сколько записей вернул API. */
+data class DealsPage(
+    val deals: List<Deal>,
+    val scanned: Int,
+)
+
 data class StoredFreebies(
     val current: List<Freebie>,
     val upcoming: List<Freebie>,

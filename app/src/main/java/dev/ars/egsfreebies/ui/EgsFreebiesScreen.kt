@@ -27,6 +27,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
@@ -80,6 +81,7 @@ private data class SectionCopy(
 )
 
 private enum class DealSort(val key: String, val label: String) {
+    LOADED("loaded", "По загрузке"),
     DISCOUNT("discount", "По скидке"),
     PRICE("price", "По цене"),
     NAME("name", "По названию"),
@@ -163,6 +165,7 @@ fun EgsFreebiesScreen(
     state: EgsUiState,
     updateState: UpdateUiState,
     onRefresh: () -> Unit,
+    onLoadMoreDiscounts: (StoreId) -> Unit,
     onCheckForUpdates: () -> Unit,
     onDownloadUpdate: () -> Unit,
     onCancelDownload: () -> Unit,
@@ -418,6 +421,8 @@ fun EgsFreebiesScreen(
                         onRefresh = onRefresh,
                         onOpen = { openDeal(it) },
                         onAddToCalendar = { addDealEndingToCalendar(it) },
+                        paging = state.discountPaging[StoreId.EPIC],
+                        onLoadMore = { onLoadMoreDiscounts(StoreId.EPIC) },
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -448,6 +453,8 @@ fun EgsFreebiesScreen(
                         onRefresh = onRefresh,
                         onOpen = { openDeal(it) },
                         onAddToCalendar = { addDealEndingToCalendar(it) },
+                        paging = state.discountPaging[StoreId.STEAM],
+                        onLoadMore = { onLoadMoreDiscounts(StoreId.STEAM) },
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -478,6 +485,8 @@ fun EgsFreebiesScreen(
                         onRefresh = onRefresh,
                         onOpen = { openDeal(it) },
                         onAddToCalendar = { addDealEndingToCalendar(it) },
+                        paging = state.discountPaging[StoreId.GOG],
+                        onLoadMore = { onLoadMoreDiscounts(StoreId.GOG) },
                         modifier = Modifier.fillMaxSize(),
                     )
 
@@ -936,13 +945,15 @@ private fun DealsSection(
     onRefresh: () -> Unit,
     onOpen: (Deal) -> Unit,
     onAddToCalendar: (Deal) -> Unit,
+    paging: DiscountPaging? = null,
+    onLoadMore: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var query by rememberSaveable(sectionKey) { mutableStateOf("") }
     var highDiscountOnly by rememberSaveable(sectionKey) { mutableStateOf(false) }
     var endingSoonOnly by rememberSaveable(sectionKey) { mutableStateOf(false) }
-    var sortKey by rememberSaveable(sectionKey) { mutableStateOf(DealSort.DISCOUNT.key) }
-    val sortMode = DealSort.entries.firstOrNull { it.key == sortKey } ?: DealSort.DISCOUNT
+    var sortKey by rememberSaveable(sectionKey) { mutableStateOf(DealSort.LOADED.key) }
+    val sortMode = DealSort.entries.firstOrNull { it.key == sortKey } ?: DealSort.LOADED
     val hasDeadlines = items.any { deal -> deal.end?.isAfter(Instant.now()) == true }
 
     val filtered = remember(items, query, highDiscountOnly, endingSoonOnly, sortMode) {
@@ -960,6 +971,7 @@ private fun DealsSection(
                 .filter { needle.isEmpty() || it.title.lowercase(Locale.ROOT).contains(needle) }
                 .sortedWith(
                     when (sortMode) {
+                        DealSort.LOADED -> compareBy<Deal> { 0 }
                         DealSort.DISCOUNT -> compareByDescending<Deal> { it.discountPercent }
                             .thenBy { it.title.lowercase(Locale.ROOT) }
                         DealSort.PRICE -> compareBy<Deal> { it.finalAmount ?: Double.MAX_VALUE }
@@ -1058,7 +1070,28 @@ private fun DealsSection(
                     )
                 }
             }
+            if (paging != null && paging.hasMore) {
+                item(key = "load_more") {
+                    LoadMoreButton(loading = paging.loading, onClick = onLoadMore)
+                }
+            }
         }
+    }
+}
+
+@Composable
+private fun LoadMoreButton(loading: Boolean, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = !loading,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(14.dp),
+    ) {
+        if (loading) {
+            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(text = if (loading) "Загрузка…" else "Показать ещё")
     }
 }
 

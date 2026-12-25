@@ -99,12 +99,12 @@ internal object EpicStore {
         parseFreebies(elements.objects(), Instant.now(), LOCALE)
     }
 
-    suspend fun fetchDiscounts(country: String): List<Deal> = Http.withRetry {
+    suspend fun fetchDiscounts(country: String, offset: Int = 0): DealsPage = Http.withRetry {
         val variables = JSONObject().apply {
             put("country", country)
             put("locale", LOCALE)
-            put("count", 40)
-            put("start", 0)
+            put("count", DISCOUNT_PAGE_SIZE)
+            put("start", offset)
             put("sortBy", "lastModifiedDate")
             put("sortDir", "DESC")
             put("category", "games/edition/base")
@@ -132,7 +132,8 @@ internal object EpicStore {
             ?.optJSONObject("searchStore")
             ?.optJSONArray("elements")
             ?: throw ApiException("Неожиданный формат ответа Epic Games Store")
-        parseDiscounts(elements.objects(), LOCALE, Instant.now())
+        val items = elements.objects()
+        DealsPage(parseDiscounts(items, LOCALE, Instant.now()), items.size)
     }
 
     internal fun parseFreebies(
@@ -202,7 +203,6 @@ internal object EpicStore {
         elements: List<JSONObject>,
         locale: String,
         now: Instant = Instant.now(),
-        limit: Int = 30,
     ): List<Deal> {
         val lang = (locale.ifBlank { "en-US" }).substringBefore('-').lowercase(Locale.ROOT)
         val items = ArrayList<Deal>()
@@ -246,7 +246,7 @@ internal object EpicStore {
         }
         return items.sortedWith(
             compareBy<Deal> { -it.discountPercent }.thenBy { it.title.lowercase(Locale.ROOT) },
-        ).take(limit)
+        )
     }
 
     /** Дата окончания текущей акции из promotions, если Epic её вернул. */
