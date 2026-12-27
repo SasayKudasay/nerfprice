@@ -5,6 +5,8 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.provider.CalendarContract
+import dev.ars.egsfreebies.Loc
+import dev.ars.egsfreebies.R
 import dev.ars.egsfreebies.data.Dates
 import dev.ars.egsfreebies.data.Deal
 import dev.ars.egsfreebies.data.Freebie
@@ -21,11 +23,11 @@ object CalendarAdder {
     /** Будущая раздача: событие на момент старта. */
     fun add(context: Context, item: Freebie): Boolean {
         val startMs = item.start.toEpochMilli()
-        val title = "Бесплатно: ${item.title} (${item.store.label})"
+        val title = Loc.s(R.string.calendar_event_free_title, item.title, item.store.label)
         val description = buildString {
-            append("Раздача в ").append(item.store.label).append('\n')
-            append("Начало: ").append(item.startText).append('\n')
-            append("Окончание: ").append(item.endText).append('\n')
+            append(Loc.s(R.string.calendar_event_giveaway_on, item.store.label))
+            append(Loc.s(R.string.calendar_event_start, item.startText))
+            append(Loc.s(R.string.calendar_event_end, item.endText))
             append(item.url)
         }
         return insert(context, startMs, startMs + EVENT_DURATION_MS, title, description)
@@ -34,10 +36,10 @@ object CalendarAdder {
     /** Текущая раздача: событие-напоминание перед окончанием. */
     fun addEnding(context: Context, item: Freebie): Boolean {
         val endMs = item.end.toEpochMilli()
-        val title = "Заканчивается раздача: ${item.title} (${item.store.label})"
+        val title = Loc.s(R.string.calendar_event_giveaway_ending_title, item.title, item.store.label)
         val description = buildString {
-            append("Раздача в ").append(item.store.label).append('\n')
-            append("Окончание: ").append(item.endText).append('\n')
+            append(Loc.s(R.string.calendar_event_giveaway_on, item.store.label))
+            append(Loc.s(R.string.calendar_event_end, item.endText))
             append(item.url)
         }
         return insertEnding(context, endMs, title, description)
@@ -49,23 +51,25 @@ object CalendarAdder {
         val now = Instant.now()
         val endText = Dates.format(end, now)
         val title = if (deal.isFree) {
-            "Заканчивается бесплатно: ${deal.title} (${deal.store.label})"
+            Loc.s(R.string.calendar_event_free_ending_title, deal.title, deal.store.label)
         } else {
-            "Заканчивается скидка: ${deal.title} (${deal.store.label})"
+            Loc.s(R.string.calendar_event_deal_ending_title, deal.title, deal.store.label)
         }
         val description = buildString {
-            append("Акция в ").append(deal.store.label).append('\n')
+            append(Loc.s(R.string.calendar_event_deal_on, deal.store.label))
             if (deal.isFree) {
-                append("Цена: бесплатно\n")
+                append(Loc.s(R.string.calendar_event_price_free))
             } else {
-                append("Скидка: −").append(deal.discountPercent).append("%\n")
+                append(Loc.s(R.string.calendar_event_discount, deal.discountPercent))
                 if (deal.finalPrice.isNotEmpty()) {
-                    append("Цена: ").append(deal.finalPrice)
-                    if (deal.originalPrice.isNotEmpty()) append(" (вместо ").append(deal.originalPrice).append(')')
+                    append(Loc.s(R.string.calendar_event_price, deal.finalPrice))
+                    if (deal.originalPrice.isNotEmpty()) {
+                        append(Loc.s(R.string.calendar_event_instead, deal.originalPrice))
+                    }
                     append('\n')
                 }
             }
-            append("Окончание: ").append(endText).append('\n')
+            append(Loc.s(R.string.calendar_event_ends, endText))
             append(deal.url)
         }
         return insertEnding(context, end.toEpochMilli(), title, description)

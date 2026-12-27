@@ -1,0 +1,483 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App and widget -->
+    <string name="app_name">NerfPrice</string>
+    <string name="app_name_full">NerfPrice</string>
+    <string name="widget_name">Бесплатные раздачи и скидки</string>
+    <string name="widget_description">Ближайшие бесплатные раздачи Epic Games, Steam, GOG и Prime Gaming</string>
+    <string name="widget_refresh_symbol">↻</string>
+    <string name="widget_open">Открыть</string>
+    <string name="widget_empty_current">Сейчас нет активных раздач</string>
+    <string name="widget_title_upcoming">NerfPrice · Скоро бесплатно</string>
+    <string name="widget_title_current">NerfPrice · Сейчас бесплатно</string>
+    <string name="widget_refreshing">Обновляем данные…</string>
+    <string name="widget_open_app_hint">Откройте приложение, чтобы загрузить данные</string>
+    <string name="widget_subtitle_fallback">Раздачи и скидки магазинов</string>
+    <string name="widget_empty_upcoming">Будущих раздач пока нет</string>
+    <string name="widget_updated">Обновлено %1$s</string>
+    <string name="widget_detail_until">до %1$s</string>
+    <string name="widget_detail_from">с %1$s</string>
+    <string name="widget_detail_free">бесплатно</string>
+    <string name="widget_currency_stores">валюта магазинов</string>
+
+    <!-- Common labels -->
+    <string name="label_now">Сейчас</string>
+    <string name="label_soon">Скоро</string>
+    <string name="label_calendar">Календарь</string>
+    <string name="label_discounts">Скидки</string>
+    <string name="label_giveaways">Раздачи</string>
+    <string name="label_free">Бесплатно</string>
+    <string name="common_refresh">Обновить</string>
+    <string name="common_retry">Повторить</string>
+    <string name="common_cancel">Отмена</string>
+    <string name="common_close">Закрыть</string>
+    <string name="common_open">Открыть</string>
+    <string name="common_settings">Настройки</string>
+    <string name="common_loading_giveaways">Загружаем раздачи и скидки…</string>
+    <string name="common_updated">Обновлено %1$s</string>
+    <string name="common_cover_description">Обложка: %1$s</string>
+
+    <!-- Store actions -->
+    <string name="store_action_epic">В Epic</string>
+    <string name="store_action_steam">В Steam</string>
+    <string name="store_action_gog">В GOG</string>
+    <string name="store_action_prime">В Prime</string>
+    <string name="store_action_humble">В Humble</string>
+
+    <!-- Appearance -->
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="icon_variant_graphite">Графит</string>
+    <string name="icon_variant_accent">Акцентная стрелка</string>
+
+    <!-- Regions -->
+    <string name="region_auto_ip_name">Авто (по IP): %1$s</string>
+    <string name="region_auto_detect">Определить автоматически</string>
+    <string name="region_auto_ip">Авто (по IP)</string>
+    <string name="region_auto_detecting">Определяется автоматически…</string>
+    <string name="region_selected_manual">%1$s · выбран вручную</string>
+    <string name="region_auto_subtitle">Авто по IP: %1$s. Нажмите, чтобы изменить регион</string>
+    <string name="region_subtitle_country">Страна, для которой Epic Games, Steam и GOG показывают цены</string>
+    <string name="region_title">Регион</string>
+    <string name="region_us">США</string>
+    <string name="region_uz">Узбекистан</string>
+    <string name="region_kz">Казахстан</string>
+    <string name="region_ru">Россия</string>
+    <string name="region_ua">Украина</string>
+    <string name="region_tr">Турция</string>
+    <string name="region_in">Индия</string>
+    <string name="region_de">Германия</string>
+    <string name="region_fr">Франция</string>
+    <string name="region_es">Испания</string>
+    <string name="region_it">Италия</string>
+    <string name="region_gb">Великобритания</string>
+    <string name="region_pl">Польша</string>
+    <string name="region_cz">Чехия</string>
+    <string name="region_ch">Швейцария</string>
+    <string name="region_no">Норвегия</string>
+    <string name="region_se">Швеция</string>
+    <string name="region_dk">Дания</string>
+    <string name="region_hu">Венгрия</string>
+    <string name="region_ro">Румыния</string>
+    <string name="region_br">Бразилия</string>
+    <string name="region_mx">Мексика</string>
+    <string name="region_ca">Канада</string>
+    <string name="region_au">Австралия</string>
+    <string name="region_nz">Новая Зеландия</string>
+    <string name="region_jp">Япония</string>
+    <string name="region_kr">Южная Корея</string>
+    <string name="region_cn">Китай</string>
+    <string name="region_sg">Сингапур</string>
+    <string name="region_hk">Гонконг</string>
+
+    <!-- Currencies -->
+    <string name="currency_usd">Доллар США</string>
+    <string name="currency_eur">Евро</string>
+    <string name="currency_gbp">Фунт стерлингов</string>
+    <string name="currency_rub">Российский рубль</string>
+    <string name="currency_uah">Украинская гривна</string>
+    <string name="currency_kzt">Казахстанский тенге</string>
+    <string name="currency_uzs">Узбекский сум</string>
+    <string name="currency_try">Турецкая лира</string>
+    <string name="currency_pln">Польский злотый</string>
+    <string name="currency_czk">Чешская крона</string>
+    <string name="currency_chf">Швейцарский франк</string>
+    <string name="currency_nok">Норвежская крона</string>
+    <string name="currency_sek">Шведская крона</string>
+    <string name="currency_dkk">Датская крона</string>
+    <string name="currency_huf">Венгерский форинт</string>
+    <string name="currency_ron">Румынский лей</string>
+    <string name="currency_brl">Бразильский реал</string>
+    <string name="currency_mxn">Мексиканское песо</string>
+    <string name="currency_cad">Канадский доллар</string>
+    <string name="currency_aud">Австралийский доллар</string>
+    <string name="currency_nzd">Новозеландский доллар</string>
+    <string name="currency_jpy">Японская иена</string>
+    <string name="currency_krw">Южнокорейская вона</string>
+    <string name="currency_cny">Китайский юань</string>
+    <string name="currency_inr">Индийская рупия</string>
+    <string name="currency_sgd">Сингапурский доллар</string>
+    <string name="currency_hkd">Гонконгский доллар</string>
+    <string name="currency_symbol_uzs">сум</string>
+
+    <!-- Dates -->
+    <string-array name="dates_months_short">
+        <item>янв.</item>
+        <item>февр.</item>
+        <item>мар.</item>
+        <item>апр.</item>
+        <item>мая</item>
+        <item>июня</item>
+        <item>июля</item>
+        <item>авг.</item>
+        <item>сент.</item>
+        <item>окт.</item>
+        <item>нояб.</item>
+        <item>дек.</item>
+    </string-array>
+    <string-array name="dates_months_long">
+        <item>января</item>
+        <item>февраля</item>
+        <item>марта</item>
+        <item>апреля</item>
+        <item>мая</item>
+        <item>июня</item>
+        <item>июля</item>
+        <item>августа</item>
+        <item>сентября</item>
+        <item>октября</item>
+        <item>ноября</item>
+        <item>декабря</item>
+    </string-array>
+    <string name="dates_format_no_year">%1$d %2$s, %3$02d:%4$02d</string>
+    <string name="dates_format_with_year">%1$d %2$s %3$d, %4$02d:%5$02d</string>
+    <plurals name="dates_remaining_days">
+        <item quantity="one">остался\u00A0%1$d\u00A0день</item>
+        <item quantity="few">осталось\u00A0%1$d\u00A0дня</item>
+        <item quantity="many">осталось\u00A0%1$d\u00A0дней</item>
+        <item quantity="other">осталось\u00A0%1$d\u00A0дня</item>
+    </plurals>
+    <plurals name="dates_remaining_days_hours">
+        <item quantity="one">остался\u00A0%1$d\u00A0день\u00A0%2$d\u00A0ч</item>
+        <item quantity="few">осталось\u00A0%1$d\u00A0дня\u00A0%2$d\u00A0ч</item>
+        <item quantity="many">осталось\u00A0%1$d\u00A0дней\u00A0%2$d\u00A0ч</item>
+        <item quantity="other">осталось\u00A0%1$d\u00A0дня\u00A0%2$d\u00A0ч</item>
+    </plurals>
+    <string name="dates_less_than_minute">меньше\u00A0минуты</string>
+    <string name="dates_minutes_remaining">%1$d\u00A0мин.</string>
+    <string name="dates_hours_remaining">%1$d\u00A0ч</string>
+    <string name="dates_hours_minutes_remaining">%1$d\u00A0ч\u00A0%2$d\u00A0мин.</string>
+    <string name="dates_until_with_remaining">До %1$s · %2$s</string>
+    <string name="dates_until">До %1$s</string>
+    <string name="dates_calendar_header">%1$d %2$s %3$d</string>
+    <string name="card_freebie_period">С %1$s по %2$s</string>
+    <string name="deadline_suffix_with_remaining">до %1$s · %2$s</string>
+    <string name="deadline_suffix">до %1$s</string>
+    <string name="deadline_free">бесплатно</string>
+
+    <!-- State and error views -->
+    <string name="loading_subtitle">Обычно это занимает пару секунд</string>
+    <string name="state_load_error_title">Не удалось загрузить данные</string>
+    <string name="state_refresh_error_title">Не удалось обновить</string>
+    <string name="state_refresh_error_body">%1$s Показаны ранее загруженные данные.</string>
+
+    <!-- Main screen -->
+    <string name="snackbar_open_link_error">Не удалось открыть ссылку. Проверьте, что установлен браузер.</string>
+    <string name="snackbar_open_store_error">Не удалось открыть %1$s. Проверьте, что установлен браузер.</string>
+    <string name="snackbar_open_calendar_error">Не удалось открыть календарь. Проверьте, что установлено приложение календаря.</string>
+    <string name="store_subtitle_fallback">Раздачи и скидки пяти магазинов</string>
+
+    <!-- Section copy -->
+    <string name="section_epic_current_title">Бесплатно сейчас</string>
+    <string name="section_epic_current_subtitle">Успейте добавить игры в библиотеку, пока идёт раздача.</string>
+    <string name="section_epic_current_empty_title">Сейчас бесплатных игр Epic нет</string>
+    <string name="section_epic_current_empty_body">Загляните во вкладку «Скоро», «Календарь» или «Скидки» — там может быть что-то интересное.</string>
+    <string name="section_epic_upcoming_title">Скоро бесплатно</string>
+    <string name="section_epic_upcoming_subtitle">Игры, которые станут бесплатными в Epic Games Store. Старт раздачи можно добавить в календарь.</string>
+    <string name="section_epic_upcoming_empty_title">Будущих раздач Epic пока не объявлено</string>
+    <string name="section_epic_upcoming_empty_body">Epic обычно анонсирует следующую игру ближе к концу текущей раздачи.</string>
+    <string name="section_epic_discounts_title">Лучшие скидки Epic</string>
+    <string name="section_epic_discounts_subtitle">Топ-30 предложений Epic Games Store · цены для выбранного региона · срок окончания показан, если он известен</string>
+    <string name="section_epic_discounts_empty_title">Скидок Epic сейчас нет</string>
+    <string name="section_discounts_empty_body">Попробуйте обновить данные позже — возможно, скидки уже появились.</string>
+    <string name="section_steam_free_title">Бесплатно в Steam</string>
+    <string name="section_steam_free_subtitle">Игры, которые сейчас можно забрать бесплатно.</string>
+    <string name="section_steam_free_empty_title">Бесплатных раздач в Steam сейчас нет</string>
+    <string name="section_steam_free_empty_body">Загляните позже — возможно, бесплатные игры появятся.</string>
+    <string name="section_steam_discounts_title">Лучшие скидки Steam</string>
+    <string name="section_steam_discounts_subtitle">Топ-30 предложений Steam · цены для выбранного региона · срок окончания показан для специальных предложений</string>
+    <string name="section_steam_discounts_empty_title">Скидок Steam сейчас нет</string>
+    <string name="section_gog_free_title">Бесплатные игры GOG</string>
+    <string name="section_gog_free_subtitle">Игры каталога GOG, которые можно забрать бесплатно. Это постоянные бесплатные игры, а не временные раздачи.</string>
+    <string name="section_gog_free_empty_title">Бесплатных игр в каталоге GOG не найдено</string>
+    <string name="section_gog_free_empty_body">Попробуйте обновить данные позже или выберите другой регион в настройках.</string>
+    <string name="section_gog_discounts_title">Лучшие скидки GOG</string>
+    <string name="section_gog_discounts_subtitle">Топ-30 предложений GOG · цены для выбранного региона · GOG не сообщает срок окончания скидок</string>
+    <string name="section_gog_discounts_empty_title">Скидок GOG сейчас нет</string>
+    <string name="section_prime_current_title">Бесплатно с Prime</string>
+    <string name="section_prime_current_subtitle">Игры, которые можно забрать бесплатно с подпиской Amazon Prime. Без подписки они недоступны.</string>
+    <string name="section_prime_current_empty_title">Сейчас бесплатных игр Prime Gaming нет</string>
+    <string name="section_prime_current_empty_body">Загляните во вкладку «Скоро» или обновите данные позже.</string>
+    <string name="section_prime_upcoming_title">Скоро бесплатно с Prime</string>
+    <string name="section_prime_upcoming_subtitle">Игры, которые станут доступны подписчикам Prime Gaming. Старт можно добавить в календарь.</string>
+    <string name="section_prime_upcoming_empty_title">Будущих раздач Prime Gaming пока не объявлено</string>
+    <string name="section_prime_upcoming_empty_body">Amazon обычно анонсирует новые игры ближе к концу текущих раздач.</string>
+    <string name="section_humble_discounts_title">Лучшие скидки Humble Bundle</string>
+    <string name="section_humble_discounts_subtitle">Топ-30 предложений витрины Humble Bundle. Цены обычно в USD и не зависят от региона; при выбранной валюте пересчитываются по курсу (≈). Срок окончания витрина не сообщает.</string>
+    <string name="section_humble_discounts_empty_title">Скидок Humble Bundle сейчас нет</string>
+
+    <!-- Calendar -->
+    <string name="calendar_empty_title">Будущих раздач пока нет</string>
+    <string name="calendar_empty_body">Epic Games и Prime Gaming ещё не анонсировали новые бесплатные игры. Загляните позже.</string>
+    <string name="calendar_intro_title">Календарь раздач</string>
+    <string name="calendar_intro_subtitle">Будущие бесплатные игры Epic Games и Prime Gaming. Старт раздачи можно добавить в календарь телефона.</string>
+    <string name="calendar_add_to_calendar">Добавить в календарь</string>
+    <string name="calendar_ending_in_calendar">Окончание в календарь</string>
+    <string name="calendar_short">В календарь</string>
+    <string name="calendar_event_free_title">Бесплатно: %1$s (%2$s)</string>
+    <string name="calendar_event_giveaway_on">Раздача в %1$s\n</string>
+    <string name="calendar_event_start">Начало: %1$s\n</string>
+    <string name="calendar_event_end">Окончание: %1$s\n</string>
+    <string name="calendar_event_giveaway_ending_title">Заканчивается раздача: %1$s (%2$s)</string>
+    <string name="calendar_event_free_ending_title">Заканчивается бесплатно: %1$s (%2$s)</string>
+    <string name="calendar_event_deal_ending_title">Заканчивается скидка: %1$s (%2$s)</string>
+    <string name="calendar_event_deal_on">Акция в %1$s\n</string>
+    <string name="calendar_event_price_free">Цена: бесплатно\n</string>
+    <string name="calendar_event_discount">Скидка: −%1$d%%\n</string>
+    <string name="calendar_event_price">Цена: %1$s</string>
+    <string name="calendar_event_instead"> (вместо %1$s)</string>
+    <string name="calendar_event_ends">Окончание: %1$s\n</string>
+
+    <!-- Deals controls -->
+    <string name="deals_sort_loaded">По загрузке</string>
+    <string name="deals_sort_discount">По скидке</string>
+    <string name="deals_sort_price">По цене</string>
+    <string name="deals_sort_name">По названию</string>
+    <string name="deals_sort_ending">По сроку</string>
+    <string name="deals_load_more_loading">Загрузка…</string>
+    <string name="deals_load_more">Показать ещё</string>
+    <string name="deals_filter_high_discount">От 50%</string>
+    <string name="deals_filter_ending_soon">Скоро закончатся</string>
+    <string name="deals_search_hint">Поиск по названию</string>
+    <string name="deals_search_clear">Очистить поиск</string>
+    <string name="deals_no_results_title">Ничего не найдено</string>
+    <string name="deals_no_results_body">Попробуйте изменить запрос или сбросить фильтры.</string>
+    <string name="deals_reset_filters">Сбросить фильтры</string>
+
+    <!-- Settings -->
+    <string name="settings_back">Назад</string>
+    <string name="settings_section_region_currency">Регион и валюта</string>
+    <string name="settings_region_currency_note">Регион влияет на цены Epic Games, Steam и GOG. Humble Bundle показывает цены витрины (обычно USD) и не зависит от ручного региона, а Prime Gaming от региона не зависит. Выбранная валюта применяется ко всем магазинам пересчётом по курсу.</string>
+    <string name="settings_notifications_title">Уведомления</string>
+    <string name="settings_notifications_note">Раздачи и скидки можно включить отдельно. Уведомления приходят о новых позициях и об окончании акций, срок которых известен.</string>
+    <string name="settings_freebies_title">Бесплатные раздачи</string>
+    <string name="settings_freebies_subtitle">Новые раздачи Epic Games, Steam, GOG и Prime Gaming</string>
+    <string name="settings_discounts_title">Скидки</string>
+    <string name="settings_discounts_subtitle">Новые предложения в топ-30 Epic, Steam, GOG и Humble Bundle</string>
+    <string name="settings_stores_title">Магазины</string>
+    <string name="settings_check_interval_title">Интервал проверки</string>
+    <string name="settings_check_interval_subtitle">Как часто проверять новые раздачи и скидки в фоне</string>
+    <string name="settings_interval_hours">%1$d ч</string>
+    <string name="settings_quiet_hours_title">Тихие часы</string>
+    <string name="settings_quiet_hours_subtitle">Не проверять фоном и не присылать напоминания в выбранное время</string>
+    <string name="settings_quiet_start">Начало</string>
+    <string name="settings_quiet_end">Конец</string>
+    <string name="settings_quiet_same">Начало и конец совпадают — тихие часы не действуют. Выберите разное время.</string>
+    <string name="settings_quiet_summary">Тихие часы: с %1$s до %2$s. Проверки и напоминания в это время переносятся на %3$s.</string>
+    <string name="settings_quiet_summary_overnight">Тихие часы: с %1$s до %2$s (через полночь). Проверки и напоминания в это время переносятся на %3$s.</string>
+    <string name="settings_check_now">Проверить сейчас</string>
+    <string name="settings_checking_now">Проверяем новые позиции…</string>
+    <string name="settings_section_language">Язык</string>
+    <string name="settings_language_title">Язык интерфейса</string>
+    <string name="settings_language_subtitle">Применяется к интерфейсу, уведомлениям и виджету</string>
+    <string name="language_system">Система</string>
+    <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
+    <string name="settings_section_appearance">Внешний вид</string>
+    <string name="settings_theme_title">Тема</string>
+    <string name="settings_icon_title">Иконка приложения</string>
+    <string name="settings_icon_subtitle">Значок на рабочем столе и в списке приложений. Меняется сразу.</string>
+    <string name="settings_icon_description">Иконка «%1$s»</string>
+    <string name="settings_compact_title">Компактный список</string>
+    <string name="settings_compact_subtitle">Показывать карточки раздач и скидок компактнее</string>
+    <string name="settings_section_updates">Обновление приложения</string>
+    <string name="settings_updates_note">Приложение проверяет новые версии на GitHub Releases и может скачать APK для установки поверх текущей.</string>
+    <string name="settings_background_note">Фоновая проверка выполняется с выбранным интервалом (%1$d ч), когда есть интернет. Android может откладывать фоновые задачи для экономии заряда.</string>
+    <string name="settings_currency_auto">Авто (валюта магазинов)</string>
+    <string name="settings_currency_auto_subtitle">Показывать цены в валюте каждого магазина для выбранного региона</string>
+    <string name="settings_currency_auto_dialog_subtitle">Без пересчёта — цены в валюте каждого магазина</string>
+    <string name="settings_currency_subtitle_converted">Цены в других валютах пересчитываются по курсу и помечаются знаком ≈</string>
+    <string name="settings_currency_title">Валюта</string>
+    <string name="settings_currency_dialog_note">Цены магазинов пересчитываются в выбранную валюту по курсу. Если валюта магазина совпадает, цена остаётся без «≈».</string>
+    <string name="settings_region_dialog_note">Страна, для которой Epic Games, Steam и GOG показывают цены. Валюта отображения выбирается отдельно.</string>
+    <string name="settings_notifications_denied_snackbar">Уведомления запрещены. Разрешите их в настройках Android.</string>
+    <string name="settings_notifications_blocked_title">Уведомления запрещены в системе</string>
+    <string name="settings_notifications_blocked_body">Разрешите их для приложения, иначе переключатели не смогут показывать уведомления.</string>
+    <string name="settings_how_title">Как это работает</string>
+    <string name="settings_how_background_title">Фоновая проверка</string>
+    <string name="settings_how_background_body">С выбранным интервалом (%1$d ч) при наличии интернета.</string>
+    <string name="settings_how_reminders_title">Напоминания об окончании</string>
+    <string name="settings_how_reminders_body">За 24 часа и за 2 часа до конца временной раздачи Epic Games или Prime Gaming и скидки Epic Games или Steam, если магазин сообщает срок. Для этого должны быть включены уведомления соответствующего раздела.</string>
+    <string name="settings_how_quiet_body">Проверки и напоминания в это время переносятся на окончание тихих часов, если акция ещё не закончилась.</string>
+    <string name="settings_how_new_title">Только новые позиции</string>
+    <string name="settings_how_new_body">Повторно об уже показанных раздачах и скидках не сообщаем.</string>
+    <string name="settings_how_first_title">Первый запуск</string>
+    <string name="settings_how_first_body">После включения приложение запоминает текущие позиции без уведомлений.</string>
+    <string name="settings_how_android_title">Разрешение Android</string>
+    <string name="settings_how_android_body">На Android 13 и новее система спросит разрешение при включении переключателя.</string>
+    <string name="settings_how_check_now_body">Кнопка запускает проверку сразу, не дожидаясь фоновой, и не учитывает тихие часы.</string>
+    <string name="settings_about_title">Что важно знать о данных</string>
+    <string name="settings_about_region_body">Регион задаёт страну для цен Epic Games, Steam и GOG. Выбранная валюта пересчитывает все цены по курсу; цены в родной валюте магазина показываются без «≈».</string>
+    <string name="settings_about_rates_title">Курсы валют</string>
+    <string name="settings_about_rates_body">Загружаются с open.er-api.com и кешируются. Если курса нет, цены остаются в валюте магазинов.</string>
+    <string name="settings_about_humble_title">Humble Bundle</string>
+    <string name="settings_about_humble_body">Цены витрины обычно указаны в USD и не зависят от ручного выбора региона; при выбранной валюте они пересчитываются по курсу.</string>
+    <string name="settings_about_prime_title">Prime Gaming</string>
+    <string name="settings_about_prime_body">Бесплатные игры доступны только с подпиской Amazon Prime.</string>
+    <string name="settings_about_gog_title">GOG «Бесплатно»</string>
+    <string name="settings_about_gog_body">Это бесплатные игры каталога GOG, а не временные раздачи.</string>
+    <string name="settings_about_deadlines_title">Сроки скидок</string>
+    <string name="settings_about_deadlines_body">Epic Games и Steam сообщают дату окончания для части скидок; у остальных позиций, а также у GOG и Humble Bundle срок окончания неизвестен, поэтому для них нет таймера и напоминаний.</string>
+    <string name="settings_about_widget_title">Виджет рабочего стола</string>
+    <string name="settings_about_widget_body">Показывает до четырёх актуальных или ближайших раздач. Добавьте виджет NerfPrice на рабочий стол через меню лаунчера.</string>
+
+    <!-- Update UI -->
+    <string name="update_banner_title">Появилось обновление</string>
+    <string name="update_banner_subtitle_downloading">Скачиваем обновление</string>
+    <string name="update_banner_subtitle_downloading_size">Скачиваем обновление · %1$s</string>
+    <string name="update_banner_subtitle_downloaded">Загрузка завершена</string>
+    <string name="update_banner_subtitle_downloaded_verified">Загрузка завершена · SHA-256 проверен</string>
+    <string name="update_banner_subtitle_available">Доступна новая версия. Настройки сохранятся.</string>
+    <string name="update_banner_subtitle_available_size">Доступна новая версия · %1$s. Настройки сохранятся.</string>
+    <string name="update_progress_bytes_total">%1$s из %2$s</string>
+    <string name="update_download_failed">Не удалось скачать: %1$s</string>
+    <string name="update_whats_new">Что нового</string>
+    <string name="update_download">Скачать</string>
+    <string name="update_install">Установить</string>
+    <string name="update_allow">Разрешить</string>
+    <string name="update_install_permission_hint_banner">Чтобы установить, разрешите установку из этого источника в настройках Android и вернитесь сюда.</string>
+    <string name="update_install_permission_hint_dialog">Разрешите установку из этого источника в настройках Android — после возврата установщик откроется сам.</string>
+    <string name="update_installer_launch_failed">Не удалось запустить установщик Android.</string>
+    <string name="update_install_permission_denied">Разрешение на установку не выдано.</string>
+    <string name="update_file_not_found">Файл обновления не найден.</string>
+    <string name="update_permission_settings_failed">Не удалось открыть настройки разрешения установки.</string>
+    <string name="unit_mb">МБ</string>
+    <string name="unit_kb">КБ</string>
+    <string name="update_size_zero">0 МБ</string>
+    <string name="update_size_mb">%1$s МБ</string>
+    <string name="update_size_kb">%1$s КБ</string>
+    <string name="settings_update_app_version">Версия приложения</string>
+    <string name="settings_update_version_build">%1$s (сборка %2$s)</string>
+    <string name="settings_update_source">Проверка новых версий в GitHub Releases</string>
+    <string name="settings_update_status_downloading">Скачивается…</string>
+    <string name="settings_update_status_downloading_percent">Скачивается… %1$d%% — открыть</string>
+    <string name="settings_update_status_downloading_open">Скачивается… — открыть</string>
+    <string name="settings_update_status_downloaded">Скачано — открыть и установить</string>
+    <string name="settings_update_status_prompt">Нажмите, чтобы посмотреть изменения и скачать</string>
+    <string name="settings_update_version_available">Доступна версия %1$s</string>
+    <string name="settings_update_latest">Установлена последняя версия</string>
+    <string name="settings_update_check_failed">Не удалось проверить обновления: %1$s</string>
+    <string name="settings_update_checking">Проверяем…</string>
+    <string name="settings_update_check_retry">Повторить проверку</string>
+    <string name="settings_update_check">Проверить обновления</string>
+    <string name="dialog_update_installed_version">Установлена версия %1$s</string>
+    <string name="dialog_update_version">Версия %1$s</string>
+    <string name="dialog_update_no_notes">В описании релиза нет списка изменений.</string>
+    <string name="dialog_update_sha256">Контрольная сумма SHA-256</string>
+    <string name="dialog_update_downloaded_verified">Файл скачан, SHA-256 проверен</string>
+    <string name="dialog_update_downloaded">Файл скачан</string>
+    <string name="dialog_update_link_failed">Не удалось открыть ссылку в браузере.</string>
+    <string name="dialog_update_github">На GitHub</string>
+    <string name="dialog_update_after_download_sha256">После загрузки файл проверится по SHA-256 и откроется системный установщик Android. Настройки и данные сохранятся.</string>
+    <string name="dialog_update_after_download">После загрузки откроется системный установщик Android. Настройки и данные сохранятся.</string>
+
+    <!-- Update errors -->
+    <string name="update_error_no_tag">В ответе GitHub нет тега релиза</string>
+    <string name="update_error_no_asset">В релизе %1$s нет файла %2$s</string>
+    <string name="update_error_bad_apk_link">GitHub вернул некорректную ссылку на APK</string>
+    <string name="update_error_dir_not_found">Не найден каталог для загрузки</string>
+    <string name="update_error_dir_create">Не удалось создать каталог для загрузки</string>
+    <string name="update_error_replace_old">Не удалось заменить старый файл обновления</string>
+    <string name="update_error_rate_limit">GitHub ограничил частоту проверок. Попробуйте позже.</string>
+    <string name="update_error_no_releases">На GitHub пока нет опубликованных релизов.</string>
+    <string name="update_error_github_code">GitHub ответил ошибкой %1$d.</string>
+    <string name="update_error_bad_github_response">Некорректный ответ GitHub.</string>
+    <string name="network_no_internet">Нет подключения к интернету.</string>
+    <string name="update_error_timeout">GitHub не ответил вовремя. Попробуйте ещё раз.</string>
+    <string name="update_error_connect">Не удалось связаться с GitHub. Проверьте интернет.</string>
+    <string name="update_error_check_failed">Не удалось проверить обновления.</string>
+    <string name="update_error_checksum">Файл не прошёл проверку SHA-256. Попробуйте скачать ещё раз.</string>
+    <string name="update_error_incomplete">Файл скачался не полностью. Попробуйте ещё раз.</string>
+    <string name="update_error_download_server">Сервер загрузки ответил ошибкой %1$d.</string>
+    <string name="update_error_download_timeout">Загрузка заняла слишком много времени.</string>
+    <string name="update_error_download_connection">Не удалось скачать файл. Проверьте соединение и попробуйте ещё раз.</string>
+    <string name="update_error_download_failed">Не удалось скачать обновление.</string>
+
+    <!-- Network and prices -->
+    <string name="http_empty_response">Пустой ответ сервера</string>
+    <string name="http_network_unknown">Неизвестная ошибка сети</string>
+    <string name="prices_error_service">Сервис курсов вернул ошибку</string>
+    <string name="prices_error_format">Неожиданный формат курсов валют</string>
+    <string name="prices_error_empty">Пустой список курсов валют</string>
+    <string name="prices_log_load_failed">Не удалось загрузить курсы валют</string>
+
+    <!-- Store errors -->
+    <string name="store_error_http">Сервер вернул ошибку HTTP %1$d.</string>
+    <string name="store_error_timeout">Сервер не ответил вовремя.</string>
+    <string name="store_error_connect">Не удалось подключиться к серверу.</string>
+    <string name="store_error_bad_response">Сервер вернул неожиданный ответ.</string>
+    <string name="store_error_parse">Ошибка при разборе ответа сервера.</string>
+    <string name="store_error_network">Ошибка сети. Проверьте подключение и попробуйте ещё раз.</string>
+    <string name="store_error_unknown">Неизвестная ошибка.</string>
+    <string name="store_error_no_paging">Для %1$s нет постраничной загрузки скидок</string>
+    <string name="store_section_epic_freebies">раздачи Epic</string>
+    <string name="store_section_epic_discounts">скидки Epic</string>
+    <string name="store_section_steam_freebies">раздачи Steam</string>
+    <string name="store_section_steam_discounts">скидки Steam</string>
+    <string name="store_section_gog_freebies">бесплатные игры GOG</string>
+    <string name="store_section_gog_discounts">скидки GOG</string>
+    <string name="store_section_prime_freebies">раздачи Prime Gaming</string>
+    <string name="store_section_humble_discounts">скидки Humble Bundle</string>
+    <string name="store_section_load_failed">Не удалось загрузить раздел: %1$s</string>
+    <string name="store_error_epic_format">Неожиданный формат ответа Epic Games Store</string>
+    <string name="store_error_epic_graphql">ошибка GraphQL</string>
+    <string name="store_error_steam_format">Неожиданный формат ответа Steam</string>
+    <string name="store_error_gog_format">Неожиданный формат ответа GOG</string>
+    <string name="store_error_prime_token">Prime Gaming не выдал токен сессии</string>
+    <string name="store_error_prime_error">Prime Gaming вернул ошибку</string>
+    <string name="store_error_prime_format">Неожиданный формат ответа Prime Gaming</string>
+    <string name="store_error_humble_format">Неожиданный формат ответа Humble Bundle</string>
+    <string name="store_region_detect_failed">Не удалось определить регион магазинов</string>
+
+    <!-- Calendar favorites and notifications -->
+    <string name="conversion_notice">Не удалось загрузить курсы валют — цены показаны в валюте магазинов.</string>
+    <string name="notif_channel_freebies_name">Бесплатные раздачи</string>
+    <string name="notif_channel_freebies_desc">Новые бесплатные игры в Epic Games, Steam, GOG и Prime Gaming</string>
+    <string name="notif_channel_discounts_name">Скидки</string>
+    <string name="notif_channel_discounts_desc">Новые скидки в Epic Games, Steam, GOG и Humble Bundle</string>
+    <string name="notif_channel_ending_name">Окончание раздач</string>
+    <string name="notif_channel_ending_desc">Напоминания о раздачах, которые заканчиваются в ближайшие сутки или пару часов</string>
+    <string name="notif_channel_discount_ending_name">Окончание скидок</string>
+    <string name="notif_channel_discount_ending_desc">Напоминания о скидках, которые заканчиваются в ближайшие сутки или пару часов</string>
+    <string name="notif_freebies_title_new">Новые бесплатные игры</string>
+    <string name="notif_freebies_title_now">Бесплатно сейчас</string>
+    <string name="notif_freebies_title_soon">Скоро бесплатно</string>
+    <string name="notif_section_now">Сейчас:</string>
+    <string name="notif_section_soon">Скоро:</string>
+    <string name="notif_more_items">…и ещё %1$d</string>
+    <string name="notif_freebies_summary_fallback">Откройте приложение, чтобы посмотреть подробности.</string>
+    <string name="notif_discounts_summary_fallback">Появились новые скидки.</string>
+    <string name="notif_discounts_title_new">Новые скидки</string>
+    <string name="notif_ending_giveaway_single">Раздача скоро закончится</string>
+    <string name="notif_ending_giveaway_many">Раздачи скоро закончатся</string>
+    <string name="notif_ending_giveaway_footer">Успейте забрать до окончания раздачи.</string>
+    <string name="notif_ending_discount_single">Скидка скоро закончится</string>
+    <string name="notif_ending_discount_many">Скидки скоро закончатся</string>
+    <string name="notif_ending_discount_footer">Успейте купить до окончания скидки.</string>
+    <string name="notif_line_freebie_current">• %1$s (%2$s) — до %3$s</string>
+    <string name="notif_line_freebie_upcoming">• %1$s (%2$s) — с %3$s</string>
+    <string name="notif_line_discount">• %1$s (%2$s) — −%3$d%%, %4$s</string>
+    <string name="notif_line_free">• %1$s (%2$s) — бесплатно</string>
+
+</resources>

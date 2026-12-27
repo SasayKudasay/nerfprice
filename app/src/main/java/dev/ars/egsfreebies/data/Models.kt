@@ -1,19 +1,29 @@
 package dev.ars.egsfreebies.data
 
+import dev.ars.egsfreebies.Loc
+import dev.ars.egsfreebies.R
 import java.time.Instant
 
 enum class StoreId(
     val key: String,
     val label: String,
     val shortLabel: String,
-    val actionLabel: String,
 ) {
-    EPIC("epic", "Epic Games", "Epic", "В Epic"),
-    STEAM("steam", "Steam", "Steam", "В Steam"),
-    GOG("gog", "GOG", "GOG", "В GOG"),
-    PRIME("prime", "Prime Gaming", "Prime", "В Prime"),
-    HUMBLE("humble", "Humble Bundle", "Humble", "В Humble"),
+    EPIC("epic", "Epic Games", "Epic"),
+    STEAM("steam", "Steam", "Steam"),
+    GOG("gog", "GOG", "GOG"),
+    PRIME("prime", "Prime Gaming", "Prime"),
+    HUMBLE("humble", "Humble Bundle", "Humble"),
     ;
+
+    val actionLabel: String
+        get() = when (this) {
+            EPIC -> Loc.s(R.string.store_action_epic)
+            STEAM -> Loc.s(R.string.store_action_steam)
+            GOG -> Loc.s(R.string.store_action_gog)
+            PRIME -> Loc.s(R.string.store_action_prime)
+            HUMBLE -> Loc.s(R.string.store_action_humble)
+        }
 
     companion object {
         fun fromKey(key: String?): StoreId? = entries.firstOrNull { it.key == key }

@@ -1,6 +1,8 @@
 package dev.ars.egsfreebies.update
 
 import android.content.Context
+import dev.ars.egsfreebies.Loc
+import dev.ars.egsfreebies.R
 import dev.ars.egsfreebies.data.ApiException
 import dev.ars.egsfreebies.data.Http
 import dev.ars.egsfreebies.data.HttpException
@@ -45,17 +47,17 @@ internal object UpdateRepository {
             .build()
         val payload = JSONObject(Http.execute(request))
         val tag = payload.stringOrNull("tag_name")?.trim().orEmpty()
-        if (tag.isEmpty()) throw ApiException("В ответе GitHub нет тега релиза")
+        if (tag.isEmpty()) throw ApiException(Loc.s(R.string.update_error_no_tag))
         val version = AppVersion.normalize(tag)
         val expectedApkName = "NerfPrice-$version.apk"
         val assets = payload.optJSONArray("assets")?.objects().orEmpty()
         val apk = assets.firstOrNull { it.stringOrNull("name").equals(expectedApkName, ignoreCase = true) }
             ?: assets.firstOrNull { it.stringOrNull("name").equals(LEGACY_APK_NAME, ignoreCase = true) }
-            ?: throw ApiException("В релизе $tag нет файла $expectedApkName")
+            ?: throw ApiException(Loc.s(R.string.update_error_no_asset, tag, expectedApkName))
         val apkName = apk.stringOrNull("name")?.trim().orEmpty().ifEmpty { expectedApkName }
         val apkUrl = apk.stringOrNull("browser_download_url")?.trim().orEmpty()
         if (!isAllowedDownloadUrl(apkUrl)) {
-            throw ApiException("GitHub вернул некорректную ссылку на APK")
+            throw ApiException(Loc.s(R.string.update_error_bad_apk_link))
         }
         val body = payload.stringOrNull("body").orEmpty()
         val title = payload.stringOrNull("name")?.trim().takeUnless { it.isNullOrEmpty() }
@@ -127,9 +129,9 @@ internal object UpdateRepository {
         target: File,
         onProgress: (downloaded: Long, total: Long?) -> Unit,
     ): Boolean = withContext(Dispatchers.IO) {
-        val parent = target.parentFile ?: throw IOException("Не найден каталог для загрузки")
+        val parent = target.parentFile ?: throw IOException(Loc.s(R.string.update_error_dir_not_found))
         if (!parent.isDirectory && !parent.mkdirs()) {
-            throw IOException("Не удалось создать каталог для загрузки")
+            throw IOException(Loc.s(R.string.update_error_dir_create))
         }
         val temp = File(parent, target.name + ".part")
         temp.delete()
@@ -146,7 +148,7 @@ internal object UpdateRepository {
         try {
             call.execute().use { response ->
                 if (!response.isSuccessful) throw HttpException(response.code)
-                val body = response.body ?: throw IOException("Пустой ответ сервера")
+                val body = response.body ?: throw IOException(Loc.s(R.string.http_empty_response))
                 val headerLength = body.contentLength().takeIf { it > 0L }
                 val total = release.apkSize?.takeIf { it > 0L } ?: headerLength
                 val digest = MessageDigest.getInstance("SHA-256")
@@ -177,7 +179,7 @@ internal object UpdateRepository {
                     throw ChecksumMismatchException()
                 }
                 if (target.exists() && !target.delete()) {
-                    throw IOException("Не удалось заменить старый файл обновления")
+                    throw IOException(Loc.s(R.string.update_error_replace_old))
                 }
                 if (!temp.renameTo(target)) {
                     temp.copyTo(target, overwrite = true)
@@ -205,23 +207,23 @@ private class IncompleteDownloadException : IOException("incomplete download")
 
 internal fun describeUpdateError(error: Throwable): String = when (error) {
     is HttpException -> when (error.code) {
-        403, 429 -> "GitHub ограничил частоту проверок. Попробуйте позже."
-        404 -> "На GitHub пока нет опубликованных релизов."
-        else -> "GitHub ответил ошибкой ${error.code}."
+        403, 429 -> Loc.s(R.string.update_error_rate_limit)
+        404 -> Loc.s(R.string.update_error_no_releases)
+        else -> Loc.s(R.string.update_error_github_code, error.code)
     }
-    is ApiException -> error.message ?: "Некорректный ответ GitHub."
-    is UnknownHostException -> "Нет подключения к интернету."
-    is SocketTimeoutException -> "GitHub не ответил вовремя. Попробуйте ещё раз."
-    is IOException -> "Не удалось связаться с GitHub. Проверьте интернет."
-    else -> error.message?.takeIf { it.isNotBlank() } ?: "Не удалось проверить обновления."
+    is ApiException -> error.message ?: Loc.s(R.string.update_error_bad_github_response)
+    is UnknownHostException -> Loc.s(R.string.network_no_internet)
+    is SocketTimeoutException -> Loc.s(R.string.update_error_timeout)
+    is IOException -> Loc.s(R.string.update_error_connect)
+    else -> error.message?.takeIf { it.isNotBlank() } ?: Loc.s(R.string.update_error_check_failed)
 }
 
 internal fun describeDownloadError(error: Throwable): String = when (error) {
-    is ChecksumMismatchException -> "Файл не прошёл проверку SHA-256. Попробуйте скачать ещё раз."
-    is IncompleteDownloadException -> "Файл скачался не полностью. Попробуйте ещё раз."
-    is HttpException -> "Сервер загрузки ответил ошибкой ${error.code}."
-    is UnknownHostException -> "Нет подключения к интернету."
-    is SocketTimeoutException -> "Загрузка заняла слишком много времени."
-    is IOException -> "Не удалось скачать файл. Проверьте соединение и попробуйте ещё раз."
-    else -> error.message?.takeIf { it.isNotBlank() } ?: "Не удалось скачать обновление."
+    is ChecksumMismatchException -> Loc.s(R.string.update_error_checksum)
+    is IncompleteDownloadException -> Loc.s(R.string.update_error_incomplete)
+    is HttpException -> Loc.s(R.string.update_error_download_server, error.code)
+    is UnknownHostException -> Loc.s(R.string.network_no_internet)
+    is SocketTimeoutException -> Loc.s(R.string.update_error_download_timeout)
+    is IOException -> Loc.s(R.string.update_error_download_connection)
+    else -> error.message?.takeIf { it.isNotBlank() } ?: Loc.s(R.string.update_error_download_failed)
 }

@@ -1,5 +1,7 @@
 package dev.ars.egsfreebies.data
 
+import dev.ars.egsfreebies.Loc
+import dev.ars.egsfreebies.R
 import java.util.Locale
 
 data class CurrencyOption(
@@ -9,37 +11,36 @@ data class CurrencyOption(
 )
 
 object Currencies {
-    val options: List<CurrencyOption> = listOf(
-        CurrencyOption("USD", "Доллар США", "$"),
-        CurrencyOption("EUR", "Евро", "€"),
-        CurrencyOption("GBP", "Фунт стерлингов", "£"),
-        CurrencyOption("RUB", "Российский рубль", "₽"),
-        CurrencyOption("UAH", "Украинская гривна", "₴"),
-        CurrencyOption("KZT", "Казахстанский тенге", "₸"),
-        CurrencyOption("UZS", "Узбекский сум", "сум"),
-        CurrencyOption("TRY", "Турецкая лира", "₺"),
-        CurrencyOption("PLN", "Польский злотый", "zł"),
-        CurrencyOption("CZK", "Чешская крона", "Kč"),
-        CurrencyOption("CHF", "Швейцарский франк", "CHF"),
-        CurrencyOption("NOK", "Норвежская крона", "kr"),
-        CurrencyOption("SEK", "Шведская крона", "kr"),
-        CurrencyOption("DKK", "Датская крона", "kr"),
-        CurrencyOption("HUF", "Венгерский форинт", "Ft"),
-        CurrencyOption("RON", "Румынский лей", "lei"),
-        CurrencyOption("BRL", "Бразильский реал", "R$"),
-        CurrencyOption("MXN", "Мексиканское песо", "MX$"),
-        CurrencyOption("CAD", "Канадский доллар", "C$"),
-        CurrencyOption("AUD", "Австралийский доллар", "A$"),
-        CurrencyOption("NZD", "Новозеландский доллар", "NZ$"),
-        CurrencyOption("JPY", "Японская иена", "¥"),
-        CurrencyOption("KRW", "Южнокорейская вона", "₩"),
-        CurrencyOption("CNY", "Китайский юань", "¥"),
-        CurrencyOption("INR", "Индийская рупия", "₹"),
-        CurrencyOption("SGD", "Сингапурский доллар", "S$"),
-        CurrencyOption("HKD", "Гонконгский доллар", "HK$"),
-    )
-
-    private val byCode = options.associateBy { it.code }
+    val options: List<CurrencyOption>
+        get() = listOf(
+            CurrencyOption("USD", Loc.s(R.string.currency_usd), "$"),
+            CurrencyOption("EUR", Loc.s(R.string.currency_eur), "€"),
+            CurrencyOption("GBP", Loc.s(R.string.currency_gbp), "£"),
+            CurrencyOption("RUB", Loc.s(R.string.currency_rub), "₽"),
+            CurrencyOption("UAH", Loc.s(R.string.currency_uah), "₴"),
+            CurrencyOption("KZT", Loc.s(R.string.currency_kzt), "₸"),
+            CurrencyOption("UZS", Loc.s(R.string.currency_uzs), Loc.s(R.string.currency_symbol_uzs)),
+            CurrencyOption("TRY", Loc.s(R.string.currency_try), "₺"),
+            CurrencyOption("PLN", Loc.s(R.string.currency_pln), "zł"),
+            CurrencyOption("CZK", Loc.s(R.string.currency_czk), "Kč"),
+            CurrencyOption("CHF", Loc.s(R.string.currency_chf), "CHF"),
+            CurrencyOption("NOK", Loc.s(R.string.currency_nok), "kr"),
+            CurrencyOption("SEK", Loc.s(R.string.currency_sek), "kr"),
+            CurrencyOption("DKK", Loc.s(R.string.currency_dkk), "kr"),
+            CurrencyOption("HUF", Loc.s(R.string.currency_huf), "Ft"),
+            CurrencyOption("RON", Loc.s(R.string.currency_ron), "lei"),
+            CurrencyOption("BRL", Loc.s(R.string.currency_brl), "R$"),
+            CurrencyOption("MXN", Loc.s(R.string.currency_mxn), "MX$"),
+            CurrencyOption("CAD", Loc.s(R.string.currency_cad), "C$"),
+            CurrencyOption("AUD", Loc.s(R.string.currency_aud), "A$"),
+            CurrencyOption("NZD", Loc.s(R.string.currency_nzd), "NZ$"),
+            CurrencyOption("JPY", Loc.s(R.string.currency_jpy), "¥"),
+            CurrencyOption("KRW", Loc.s(R.string.currency_krw), "₩"),
+            CurrencyOption("CNY", Loc.s(R.string.currency_cny), "¥"),
+            CurrencyOption("INR", Loc.s(R.string.currency_inr), "₹"),
+            CurrencyOption("SGD", Loc.s(R.string.currency_sgd), "S$"),
+            CurrencyOption("HKD", Loc.s(R.string.currency_hkd), "HK$"),
+        )
 
     /** Валюты, цены в которых принято показывать без дробной части. */
     private val zeroDecimalDisplay = setOf(
@@ -51,8 +52,10 @@ object Currencies {
         "JPY", "KRW", "VND", "CLP", "IDR", "ISK",
     )
 
-    fun find(code: String?): CurrencyOption? =
-        byCode[code?.trim()?.uppercase(Locale.ROOT)]
+    fun find(code: String?): CurrencyOption? {
+        val normalized = code?.trim()?.uppercase(Locale.ROOT) ?: return null
+        return options.firstOrNull { it.code == normalized }
+    }
 
     fun nameFor(code: String): String =
         find(code)?.name ?: code.uppercase(Locale.ROOT)
@@ -71,7 +74,7 @@ object Currencies {
         val value = text.replace('\u00A0', ' ').replace('\u202F', ' ')
         return when {
             value.contains("₸") -> "KZT"
-            value.contains("руб", ignoreCase = true) || value.contains("₽") -> "RUB"
+            value.contains("\u0440\u0443\u0431", ignoreCase = true) || value.contains("₽") -> "RUB"
             value.contains("₴") -> "UAH"
             value.contains("₹") -> "INR"
             value.contains("€") -> "EUR"

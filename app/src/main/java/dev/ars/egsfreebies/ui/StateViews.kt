@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -52,7 +53,7 @@ fun LoadingState(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(16.dp))
         Text(
-            text = "Загружаем раздачи и скидки…",
+            text = stringResource(R.string.common_loading_giveaways),
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onBackground,
@@ -60,7 +61,7 @@ fun LoadingState(modifier: Modifier = Modifier) {
         )
         Spacer(Modifier.height(4.dp))
         Text(
-            text = "Обычно это занимает пару секунд",
+            text = stringResource(R.string.loading_subtitle),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -162,7 +163,7 @@ fun EmptyState(
                 modifier = Modifier.size(17.dp),
             )
             Spacer(Modifier.width(8.dp))
-            Text("Обновить", fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.common_refresh), fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -195,7 +196,7 @@ fun ErrorState(
         }
         Spacer(Modifier.height(16.dp))
         Text(
-            text = "Не удалось загрузить данные",
+            text = stringResource(R.string.state_load_error_title),
             style = MaterialTheme.typography.titleMedium.copy(
                 fontSize = 18.sp,
                 lineHeight = 24.sp,
@@ -224,7 +225,7 @@ fun ErrorState(
                 modifier = Modifier.size(17.dp),
             )
             Spacer(Modifier.width(8.dp))
-            Text("Повторить", fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.common_retry), fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -254,13 +255,13 @@ fun InlineErrorBanner(
             Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Не удалось обновить",
+                    text = stringResource(R.string.state_refresh_error_title),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(Modifier.height(1.dp))
                 Text(
-                    text = "$message Показаны ранее загруженные данные.",
+                    text = stringResource(R.string.state_refresh_error_body, message),
                     style = MaterialTheme.typography.bodySmall.copy(lineHeight = 17.sp),
                 )
             }
@@ -269,7 +270,7 @@ fun InlineErrorBanner(
                 enabled = !refreshing,
                 colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer),
             ) {
-                Text("Повторить", fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.common_retry), fontWeight = FontWeight.SemiBold)
             }
         }
     }

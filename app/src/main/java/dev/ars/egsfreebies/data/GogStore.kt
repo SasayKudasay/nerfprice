@@ -1,5 +1,7 @@
 package dev.ars.egsfreebies.data
 
+import dev.ars.egsfreebies.Loc
+import dev.ars.egsfreebies.R
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import org.json.JSONObject
@@ -12,7 +14,7 @@ import kotlin.math.roundToInt
  */
 internal object GogStore {
     private const val CATALOG_URL = "https://catalog.gog.com/v1/catalog"
-    private const val LOCALE = "ru-RU"
+    private val LOCALE: String get() = Loc.apiLocale
     private const val FREE_CANDIDATES_LIMIT = 60
     private const val FREE_RESULT_LIMIT = 20
 
@@ -113,7 +115,7 @@ internal object GogStore {
                     imageAspectRatio = if (horizontal.isNotBlank()) 16f / 9f else 3f / 4f,
                     discountPercent = 100,
                     originalPrice = "",
-                    finalPrice = "Бесплатно",
+                    finalPrice = Loc.s(R.string.label_free),
                     finalAmount = 0.0,
                     priceCurrency = price.optJSONObject("finalMoney")?.stringOrNull("currency")
                         .orEmpty()
@@ -149,7 +151,7 @@ internal object GogStore {
             .build()
         val payload = JSONObject(Http.execute(request))
         val products = payload.optJSONArray("products")
-            ?: throw ApiException("Неожиданный формат ответа GOG")
+            ?: throw ApiException(Loc.s(R.string.store_error_gog_format))
         return products.objects()
     }
 
@@ -161,6 +163,7 @@ internal object GogStore {
 
     private fun storeUrl(product: JSONObject, slug: String): String {
         val link = product.stringOrNull("storeLink").orEmpty()
-        return if (link.startsWith("https://")) link else "https://www.gog.com/ru/game/$slug"
+        val lang = if (Loc.isRussian) "ru" else "en"
+        return if (link.startsWith("https://")) link else "https://www.gog.com/$lang/game/$slug"
     }
 }

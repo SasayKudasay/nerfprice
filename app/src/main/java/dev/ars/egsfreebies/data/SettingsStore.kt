@@ -1,28 +1,61 @@
 package dev.ars.egsfreebies.data
 
 import android.content.Context
+import dev.ars.egsfreebies.Loc
+import dev.ars.egsfreebies.R
 import java.time.Instant
 import java.time.ZoneId
 import java.util.Locale
 
-enum class ThemeMode(val key: String, val label: String) {
-    SYSTEM("system", "Системная"),
-    LIGHT("light", "Светлая"),
-    DARK("dark", "Тёмная"),
+enum class ThemeMode(val key: String) {
+    SYSTEM("system"),
+    LIGHT("light"),
+    DARK("dark"),
     ;
+
+    val label: String
+        get() = when (this) {
+            SYSTEM -> Loc.s(R.string.theme_system)
+            LIGHT -> Loc.s(R.string.theme_light)
+            DARK -> Loc.s(R.string.theme_dark)
+        }
 
     companion object {
         fun fromKey(key: String?): ThemeMode = entries.firstOrNull { it.key == key } ?: SYSTEM
     }
 }
 
-enum class IconVariant(val key: String, val label: String) {
-    GRAPHITE("graphite", "Графит"),
-    ACCENT("accent", "Акцентная стрелка"),
+enum class IconVariant(val key: String) {
+    GRAPHITE("graphite"),
+    ACCENT("accent"),
     ;
+
+    val label: String
+        get() = when (this) {
+            GRAPHITE -> Loc.s(R.string.icon_variant_graphite)
+            ACCENT -> Loc.s(R.string.icon_variant_accent)
+        }
 
     companion object {
         fun fromKey(key: String?): IconVariant = entries.firstOrNull { it.key == key } ?: GRAPHITE
+    }
+}
+
+enum class AppLanguage(val key: String) {
+    SYSTEM(SettingsStore.LANGUAGE_SYSTEM),
+    ENGLISH(SettingsStore.LANGUAGE_ENGLISH),
+    RUSSIAN(SettingsStore.LANGUAGE_RUSSIAN),
+    ;
+
+    val label: String
+        get() = when (this) {
+            SYSTEM -> Loc.s(R.string.language_system)
+            ENGLISH -> Loc.s(R.string.language_english)
+            RUSSIAN -> Loc.s(R.string.language_russian)
+        }
+
+    companion object {
+        fun fromKey(key: String?): AppLanguage = entries.firstOrNull { it.key == key } ?: SYSTEM
     }
 }
 
@@ -71,6 +104,13 @@ class SettingsStore(context: Context) {
             prefs.edit().apply {
                 if (code == null) remove(KEY_CURRENCY_OVERRIDE) else putString(KEY_CURRENCY_OVERRIDE, code)
             }.apply()
+        }
+
+    var language: AppLanguage
+        get() = AppLanguage.fromKey(prefs.getString(KEY_LANGUAGE, null))
+        set(value) {
+            prefs.edit().putString(KEY_LANGUAGE, value.key).apply()
+            Loc.refresh()
         }
 
     var themeMode: ThemeMode
@@ -224,7 +264,11 @@ class SettingsStore(context: Context) {
 
         const val REMINDED_ENDINGS = "reminded_endings"
 
-        private const val PREFS_NAME = "egs_settings"
+        const val PREFS_NAME = "egs_settings"
+        const val KEY_LANGUAGE = "language"
+        const val LANGUAGE_SYSTEM = "system"
+        const val LANGUAGE_ENGLISH = "en"
+        const val LANGUAGE_RUSSIAN = "ru"
         private const val KEY_FREEBIES_ENABLED = "notify_freebies"
         private const val KEY_DISCOUNTS_ENABLED = "notify_discounts"
         private const val KEY_REGION_OVERRIDE = "region_override"

@@ -1,5 +1,7 @@
 package dev.ars.egsfreebies.notifications
 
+import dev.ars.egsfreebies.Loc
+import dev.ars.egsfreebies.R
 import dev.ars.egsfreebies.data.Dates
 import dev.ars.egsfreebies.data.Deal
 import dev.ars.egsfreebies.data.Freebie
@@ -53,7 +55,7 @@ internal object Deadlines {
             id = deal.id,
             title = deal.title,
             end = end,
-            detail = if (deal.isFree) "бесплатно" else "−${deal.discountPercent}%, ${deal.finalPrice}",
+            detail = if (deal.isFree) Loc.s(R.string.deadline_free) else "−${deal.discountPercent}%, ${deal.finalPrice}",
             baseKey = "deal:${deal.store.key}:${deal.id}:${end.epochSecond}",
         )
     }
@@ -80,7 +82,11 @@ internal object Deadlines {
     ): String {
         val endText = Dates.format(deadline.end, now, zone)
         val remaining = Dates.remainingText(deadline.end, now)
-        val suffix = if (remaining != null) "до $endText · $remaining" else "до $endText"
+        val suffix = if (remaining != null) {
+            Loc.s(R.string.deadline_suffix_with_remaining, endText, remaining)
+        } else {
+            Loc.s(R.string.deadline_suffix, endText)
+        }
         return when (deadline.kind) {
             DeadlineKind.FREEBIE -> "• ${deadline.title} (${deadline.store.shortLabel}) — $suffix"
             DeadlineKind.DISCOUNT ->

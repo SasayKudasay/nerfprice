@@ -2,12 +2,15 @@ package dev.ars.egsfreebies.data
 
 import android.content.Context
 import android.util.Log
+import dev.ars.egsfreebies.Loc
+import dev.ars.egsfreebies.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okhttp3.Request
 import org.json.JSONObject
 import java.text.NumberFormat
+import java.util.Currency
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
@@ -63,10 +66,10 @@ object ExchangeRates {
                     .build()
                 val payload = JSONObject(Http.execute(client, request))
                 if (payload.stringOrNull("result") != "success") {
-                    throw ApiException("Сервис курсов вернул ошибку")
+                    throw ApiException(Loc.s(R.string.prices_error_service))
                 }
                 val ratesObject = payload.optJSONObject("rates")
-                    ?: throw ApiException("Неожиданный формат курсов валют")
+                    ?: throw ApiException(Loc.s(R.string.prices_error_format))
                 val rates = LinkedHashMap<String, Double>()
                 rates["USD"] = 1.0
                 val keys = ratesObject.keys()
@@ -77,7 +80,7 @@ object ExchangeRates {
                         rates[key.uppercase(Locale.ROOT)] = value
                     }
                 }
-                if (rates.size < 2) throw ApiException("Пустой список курсов валют")
+                if (rates.size < 2) throw ApiException(Loc.s(R.string.prices_error_empty))
                 val fetchedAt = System.currentTimeMillis()
                 memory = CachedRates(rates, fetchedAt)
                 val json = JSONObject().apply {
@@ -91,7 +94,7 @@ object ExchangeRates {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Log.w("EgsFreebies", "Не удалось загрузить курсы валют", e)
+                Log.w("EgsFreebies", Loc.s(R.string.prices_log_load_failed), e)
                 fallback?.rates?.takeIf { it.isNotEmpty() }
             }
         }
@@ -192,7 +195,24 @@ object PriceConverter {
     fun formatAmount(amount: Double, currency: String): String {
         val code = currency.uppercase(Locale.ROOT)
         val decimals = if (Currencies.isZeroDecimalDisplay(code)) 0 else 2
-        val format = NumberFormat.getNumberInstance(Locale.forLanguageTag("ru-RU")).apply {
+        if (!Loc.isRussian) {
+            return try {
+                val format = NumberFormat.getCurrencyInstance(Locale.US).apply {
+                    this.currency = Currency.getInstance(code)
+                    minimumFractionDigits = decimals
+                    maximumFractionDigits = decimals
+                }
+                format.format(amount)
+            } catch (_: IllegalArgumentException) {
+                val format = NumberFormat.getNumberInstance(Locale.US).apply {
+                    minimumFractionDigits = decimals
+                    maximumFractionDigits = decimals
+                    isGroupingUsed = true
+                }
+                "${format.format(amount)} ${Currencies.symbolFor(code)}"
+            }
+        }
+        val format = NumberFormat.getNumberInstance(Loc.priceLocale).apply {
             minimumFractionDigits = decimals
             maximumFractionDigits = decimals
             isGroupingUsed = true

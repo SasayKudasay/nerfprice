@@ -1,6 +1,8 @@
 package dev.ars.egsfreebies.data
 
 import android.util.Log
+import dev.ars.egsfreebies.Loc
+import dev.ars.egsfreebies.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -54,14 +56,14 @@ data class StoreSnapshot(
 
 class StoresRepository {
     suspend fun fetchAll(region: RegionSelection): StoreSnapshot = coroutineScope {
-        val epicFreebies = async { capture("раздачи Epic") { EpicStore.fetchFreebies(region.countryCode) } }
-        val epicDiscounts = async { capture("скидки Epic") { EpicStore.fetchDiscounts(region.countryCode) } }
-        val steamFree = async { capture("раздачи Steam") { SteamStore.fetchFree(region.countryCode) } }
-        val steamDiscounts = async { capture("скидки Steam") { SteamStore.fetchDiscounts(region.countryCode) } }
-        val gogFree = async { capture("бесплатные игры GOG") { GogStore.fetchFree(region) } }
-        val gogDiscounts = async { capture("скидки GOG") { GogStore.fetchDiscounts(region) } }
-        val primeFreebies = async { capture("раздачи Prime Gaming") { PrimeStore.fetchFreebies() } }
-        val humbleDiscounts = async { capture("скидки Humble Bundle") { HumbleStore.fetchDiscounts() } }
+        val epicFreebies = async { capture(Loc.s(R.string.store_section_epic_freebies)) { EpicStore.fetchFreebies(region.countryCode) } }
+        val epicDiscounts = async { capture(Loc.s(R.string.store_section_epic_discounts)) { EpicStore.fetchDiscounts(region.countryCode) } }
+        val steamFree = async { capture(Loc.s(R.string.store_section_steam_freebies)) { SteamStore.fetchFree(region.countryCode) } }
+        val steamDiscounts = async { capture(Loc.s(R.string.store_section_steam_discounts)) { SteamStore.fetchDiscounts(region.countryCode) } }
+        val gogFree = async { capture(Loc.s(R.string.store_section_gog_freebies)) { GogStore.fetchFree(region) } }
+        val gogDiscounts = async { capture(Loc.s(R.string.store_section_gog_discounts)) { GogStore.fetchDiscounts(region) } }
+        val primeFreebies = async { capture(Loc.s(R.string.store_section_prime_freebies)) { PrimeStore.fetchFreebies() } }
+        val humbleDiscounts = async { capture(Loc.s(R.string.store_section_humble_discounts)) { HumbleStore.fetchDiscounts() } }
 
         val freebiesResult = epicFreebies.await()
         val discountsResult = epicDiscounts.await()
@@ -105,12 +107,12 @@ class StoresRepository {
     }
 
     suspend fun fetchDiscountsPage(store: StoreId, region: RegionSelection, offset: Int): Result<DealsPage> =
-        capture("скидки ${store.label}") {
+        capture("discounts ${store.label}") {
             when (store) {
                 StoreId.EPIC -> EpicStore.fetchDiscounts(region.countryCode, offset)
                 StoreId.STEAM -> SteamStore.fetchDiscounts(region.countryCode, offset)
                 StoreId.GOG -> GogStore.fetchDiscounts(region, offset)
-                else -> throw ApiException("Для ${store.label} нет постраничной загрузки скидок")
+                else -> throw ApiException(Loc.s(R.string.store_error_no_paging, store.label))
             }
         }
 
@@ -119,18 +121,18 @@ class StoresRepository {
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Log.w("EgsFreebies", "Не удалось загрузить раздел: $section", e)
+        Log.w("EgsFreebies", "Failed to load section: $section", e)
         Result.failure(e)
     }
 
     fun friendlyError(error: Throwable): String = when (error) {
-        is HttpException -> "Сервер вернул ошибку HTTP ${error.code}."
-        is UnknownHostException -> "Нет подключения к интернету."
-        is SocketTimeoutException -> "Сервер не ответил вовремя."
-        is ConnectException -> "Не удалось подключиться к серверу."
-        is JSONException -> "Сервер вернул неожиданный ответ."
-        is ApiException -> error.message?.takeIf { it.isNotBlank() } ?: "Ошибка при разборе ответа сервера."
-        is IOException -> "Ошибка сети. Проверьте подключение и попробуйте ещё раз."
-        else -> error.message?.take(180)?.takeIf { it.isNotBlank() } ?: "Неизвестная ошибка."
+        is HttpException -> Loc.s(R.string.store_error_http, error.code)
+        is UnknownHostException -> Loc.s(R.string.network_no_internet)
+        is SocketTimeoutException -> Loc.s(R.string.store_error_timeout)
+        is ConnectException -> Loc.s(R.string.store_error_connect)
+        is JSONException -> Loc.s(R.string.store_error_bad_response)
+        is ApiException -> error.message?.takeIf { it.isNotBlank() } ?: Loc.s(R.string.store_error_parse)
+        is IOException -> Loc.s(R.string.store_error_network)
+        else -> error.message?.take(180)?.takeIf { it.isNotBlank() } ?: Loc.s(R.string.store_error_unknown)
     }
 }

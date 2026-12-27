@@ -64,6 +64,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -76,6 +77,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.ars.egsfreebies.R
+import dev.ars.egsfreebies.data.AppLanguage
 import dev.ars.egsfreebies.data.Currencies
 import dev.ars.egsfreebies.data.IconVariant
 import dev.ars.egsfreebies.data.Regions
@@ -99,6 +101,7 @@ fun SettingsScreen(
     onStoreNotificationsChange: (StoreId, Boolean) -> Unit,
     onRegionChange: (String?) -> Unit,
     onCurrencyChange: (String?) -> Unit,
+    onLanguageChange: (AppLanguage) -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onIconVariantChange: (IconVariant) -> Unit,
     onCompactModeChange: (Boolean) -> Unit,
@@ -150,8 +153,8 @@ fun SettingsScreen(
             applyToggle(kind, true)
         } else {
             showSnack(
-                message = "Уведомления запрещены. Разрешите их в настройках Android.",
-                actionLabel = "Открыть",
+                message = context.getString(R.string.settings_notifications_denied_snackbar),
+                actionLabel = context.getString(R.string.common_open),
                 onAction = { openNotificationSettings(context) },
             )
         }
@@ -237,14 +240,14 @@ fun SettingsScreen(
                 Spacer(Modifier.height(8.dp))
 
                 // --- Регион и валюта ---
-                SettingsSectionTitle(title = "Регион и валюта")
+                SettingsSectionTitle(title = stringResource(R.string.settings_section_region_currency))
                 Spacer(Modifier.height(10.dp))
                 RegionCard(state = state, onClick = { showRegionDialog = true })
                 Spacer(Modifier.height(10.dp))
                 CurrencyCard(state = state, onClick = { showCurrencyDialog = true })
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    text = "Регион влияет на цены Epic Games, Steam и GOG. Humble Bundle показывает цены витрины (обычно USD) и не зависит от ручного региона, а Prime Gaming от региона не зависит. Выбранная валюта применяется ко всем магазинам пересчётом по курсу.",
+                    text = stringResource(R.string.settings_region_currency_note),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 17.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp),
@@ -252,10 +255,10 @@ fun SettingsScreen(
 
                 // --- Уведомления ---
                 Spacer(Modifier.height(22.dp))
-                SettingsSectionTitle(title = "Уведомления")
+                SettingsSectionTitle(title = stringResource(R.string.settings_notifications_title))
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Раздачи и скидки можно включить отдельно. Уведомления приходят о новых позициях и об окончании акций, срок которых известен.",
+                    text = stringResource(R.string.settings_notifications_note),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -271,8 +274,8 @@ fun SettingsScreen(
                             iconRes = R.drawable.ic_gamepad,
                             iconBackground = MaterialTheme.colorScheme.primaryContainer,
                             iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            title = "Бесплатные раздачи",
-                            subtitle = "Новые раздачи Epic Games, Steam, GOG и Prime Gaming",
+                            title = stringResource(R.string.settings_freebies_title),
+                            subtitle = stringResource(R.string.settings_freebies_subtitle),
                             checked = state.freebieNotificationsEnabled,
                             onCheckedChange = { requestToggle(NotificationKind.FREEBIES, it) },
                         )
@@ -281,8 +284,8 @@ fun SettingsScreen(
                             iconRes = R.drawable.ic_local_offer,
                             iconBackground = MaterialTheme.colorScheme.tertiaryContainer,
                             iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
-                            title = "Скидки",
-                            subtitle = "Новые предложения в топ-30 Epic, Steam, GOG и Humble Bundle",
+                            title = stringResource(R.string.settings_discounts_title),
+                            subtitle = stringResource(R.string.settings_discounts_subtitle),
                             checked = state.discountNotificationsEnabled,
                             onCheckedChange = { requestToggle(NotificationKind.DISCOUNTS, it) },
                         )
@@ -304,7 +307,7 @@ fun SettingsScreen(
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            text = "Магазины",
+                            text = stringResource(R.string.settings_stores_title),
                             style = MaterialTheme.typography.labelLarge.copy(
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -333,7 +336,7 @@ fun SettingsScreen(
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
-                                text = "Интервал проверки",
+                                text = stringResource(R.string.settings_check_interval_title),
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -342,13 +345,13 @@ fun SettingsScreen(
                             )
                             Spacer(Modifier.height(3.dp))
                             Text(
-                                text = "Как часто проверять новые раздачи и скидки в фоне",
+                                text = stringResource(R.string.settings_check_interval_subtitle),
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 17.sp),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Spacer(Modifier.height(10.dp))
                             SegmentedRow(
-                                options = SettingsStoreIntervals.map { it to "$it ч" },
+                                options = SettingsStoreIntervals.map { it to stringResource(R.string.settings_interval_hours, it) },
                                 selected = state.intervalHours,
                                 onSelect = onIntervalChange,
                                 modifier = Modifier.fillMaxWidth(),
@@ -359,15 +362,15 @@ fun SettingsScreen(
                             iconRes = R.drawable.ic_moon,
                             iconBackground = MaterialTheme.colorScheme.secondaryContainer,
                             iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
-                            title = "Тихие часы",
-                            subtitle = "Не проверять фоном и не присылать напоминания в выбранное время",
+                            title = stringResource(R.string.settings_quiet_hours_title),
+                            subtitle = stringResource(R.string.settings_quiet_hours_subtitle),
                             checked = state.quietHoursEnabled,
                             onCheckedChange = onQuietHoursEnabledChange,
                         )
                         if (state.quietHoursEnabled) {
                             SettingsDivider()
                             QuietTimeRow(
-                                label = "Начало",
+                                label = stringResource(R.string.settings_quiet_start),
                                 minutes = state.quietStartMinutes,
                                 onClick = {
                                     pickTime(state.quietStartMinutes, onQuietStartChange)
@@ -375,7 +378,7 @@ fun SettingsScreen(
                             )
                             SettingsDivider()
                             QuietTimeRow(
-                                label = "Конец",
+                                label = stringResource(R.string.settings_quiet_end),
                                 minutes = state.quietEndMinutes,
                                 onClick = {
                                     pickTime(state.quietEndMinutes, onQuietEndChange)
@@ -385,15 +388,14 @@ fun SettingsScreen(
                             val end = state.quietEndMinutes
                             Text(
                                 text = if (start == end) {
-                                    "Начало и конец совпадают — тихие часы не действуют. Выберите разное время."
+                                    stringResource(R.string.settings_quiet_same)
                                 } else {
-                                    buildString {
-                                        append("Тихие часы: с ").append(formatMinutes(start)).append(" до ")
-                                        append(formatMinutes(end))
-                                        if (start > end) append(" (через полночь)")
-                                        append(". Проверки и напоминания в это время переносятся на ")
-                                        append(formatMinutes(end)).append('.')
-                                    }
+                                    stringResource(
+                                        if (start > end) R.string.settings_quiet_summary_overnight else R.string.settings_quiet_summary,
+                                        formatMinutes(start),
+                                        formatMinutes(end),
+                                        formatMinutes(end),
+                                    )
                                 },
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 17.sp),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -408,7 +410,7 @@ fun SettingsScreen(
                     OutlinedButton(
                         onClick = {
                             onCheckNow()
-                            showSnack("Проверяем новые позиции…")
+                            showSnack(context.getString(R.string.settings_checking_now))
                         },
                         shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
@@ -420,13 +422,47 @@ fun SettingsScreen(
                             modifier = Modifier.size(17.dp),
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text("Проверить сейчас", fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.settings_check_now), fontWeight = FontWeight.SemiBold)
+                    }
+                }
+
+                // --- Язык ---
+                Spacer(Modifier.height(22.dp))
+                SettingsSectionTitle(title = stringResource(R.string.settings_section_language))
+                Spacer(Modifier.height(10.dp))
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+                ) {
+                    Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+                        Text(
+                            text = stringResource(R.string.settings_language_title),
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.SemiBold,
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Spacer(Modifier.height(3.dp))
+                        Text(
+                            text = stringResource(R.string.settings_language_subtitle),
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 17.sp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        SegmentedRow(
+                            options = AppLanguage.entries.map { it to it.label },
+                            selected = state.language,
+                            onSelect = onLanguageChange,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
                 }
 
                 // --- Внешний вид ---
                 Spacer(Modifier.height(22.dp))
-                SettingsSectionTitle(title = "Внешний вид")
+                SettingsSectionTitle(title = stringResource(R.string.settings_section_appearance))
                 Spacer(Modifier.height(10.dp))
                 Surface(
                     shape = RoundedCornerShape(20.dp),
@@ -436,7 +472,7 @@ fun SettingsScreen(
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
-                                text = "Тема",
+                                text = stringResource(R.string.settings_theme_title),
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -454,7 +490,7 @@ fun SettingsScreen(
                         SettingsDivider()
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
-                                text = "Иконка приложения",
+                                text = stringResource(R.string.settings_icon_title),
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontSize = 16.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -463,7 +499,7 @@ fun SettingsScreen(
                             )
                             Spacer(Modifier.height(3.dp))
                             Text(
-                                text = "Значок на рабочем столе и в списке приложений. Меняется сразу.",
+                                text = stringResource(R.string.settings_icon_subtitle),
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 17.sp),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -493,8 +529,8 @@ fun SettingsScreen(
                             iconRes = R.drawable.ic_view_list,
                             iconBackground = MaterialTheme.colorScheme.primaryContainer,
                             iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            title = "Компактный список",
-                            subtitle = "Показывать карточки раздач и скидок компактнее",
+                            title = stringResource(R.string.settings_compact_title),
+                            subtitle = stringResource(R.string.settings_compact_subtitle),
                             checked = state.compactMode,
                             onCheckedChange = onCompactModeChange,
                         )
@@ -503,10 +539,10 @@ fun SettingsScreen(
 
                 // --- Обновление приложения ---
                 Spacer(Modifier.height(22.dp))
-                SettingsSectionTitle(title = "Обновление приложения")
+                SettingsSectionTitle(title = stringResource(R.string.settings_section_updates))
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Приложение проверяет новые версии на GitHub Releases и может скачать APK для установки поверх текущей.",
+                    text = stringResource(R.string.settings_updates_note),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -525,7 +561,7 @@ fun SettingsScreen(
 
                 Spacer(Modifier.height(14.dp))
                 Text(
-                    text = "Фоновая проверка выполняется с выбранным интервалом (${state.intervalHours} ч), когда есть интернет. Android может откладывать фоновые задачи для экономии заряда.",
+                    text = stringResource(R.string.settings_background_note, state.intervalHours),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 17.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -547,14 +583,14 @@ private fun SettingsTopBar(onBack: () -> Unit) {
         IconButton(onClick = onBack) {
             Icon(
                 painter = painterResource(R.drawable.ic_arrow_back),
-                contentDescription = "Назад",
+                contentDescription = stringResource(R.string.settings_back),
                 tint = MaterialTheme.colorScheme.onBackground,
                 modifier = Modifier.size(23.dp),
             )
         }
         Spacer(Modifier.width(2.dp))
         Text(
-            text = "Настройки",
+            text = stringResource(R.string.common_settings),
             style = MaterialTheme.typography.titleLarge.copy(
                 fontSize = 21.sp,
                 fontWeight = FontWeight.Bold,
@@ -594,19 +630,19 @@ private fun RegionCard(
 ) {
     val region = state.region
     val value = when {
-        region == null -> "Определяется автоматически…"
-        region.isAuto -> "Авто (по IP): ${region.name}"
-        else -> "${region.name} · выбран вручную"
+        region == null -> stringResource(R.string.region_auto_detecting)
+        region.isAuto -> stringResource(R.string.region_auto_ip_name, region.name)
+        else -> stringResource(R.string.region_selected_manual, region.name)
     }
     val autoCode = state.autoCountryCode
     val subtitle = if (state.regionOverride != null && autoCode != null) {
-        "Авто по IP: ${Regions.nameFor(autoCode)}. Нажмите, чтобы изменить регион"
+        stringResource(R.string.region_auto_subtitle, Regions.nameFor(autoCode))
     } else {
-        "Страна, для которой Epic Games, Steam и GOG показывают цены"
+        stringResource(R.string.region_subtitle_country)
     }
     PricingCard(
         iconRes = R.drawable.ic_public,
-        title = "Регион",
+        title = stringResource(R.string.region_title),
         value = value,
         subtitle = subtitle,
         onClick = onClick,
@@ -620,18 +656,18 @@ private fun CurrencyCard(
 ) {
     val code = state.currencyOverride
     val value = if (code == null) {
-        "Авто (валюта магазинов)"
+        stringResource(R.string.settings_currency_auto)
     } else {
         "$code · ${Currencies.nameFor(code)}"
     }
     val subtitle = if (code == null) {
-        "Показывать цены в валюте каждого магазина для выбранного региона"
+        stringResource(R.string.settings_currency_auto_subtitle)
     } else {
-        "Цены в других валютах пересчитываются по курсу и помечаются знаком ≈"
+        stringResource(R.string.settings_currency_subtitle_converted)
     }
     PricingCard(
         iconRes = R.drawable.ic_currency,
-        title = "Валюта",
+        title = stringResource(R.string.settings_currency_title),
         value = value,
         subtitle = subtitle,
         onClick = onClick,
@@ -862,7 +898,7 @@ private fun IconOptionCard(
         ) {
             Image(
                 painter = painterResource(imageRes),
-                contentDescription = "Иконка «$label»",
+                contentDescription = stringResource(R.string.settings_icon_description, label),
                 modifier = Modifier.size(68.dp),
             )
             Spacer(Modifier.height(8.dp))
@@ -898,13 +934,13 @@ private fun RegionPickerDialog(
         ) {
             Column(modifier = Modifier.fillMaxWidth().padding(top = 20.dp)) {
                 Text(
-                    text = "Регион",
+                    text = stringResource(R.string.region_title),
                     style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp, fontWeight = FontWeight.Bold),
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Страна, для которой Epic Games, Steam и GOG показывают цены. Валюта отображения выбирается отдельно.",
+                    text = stringResource(R.string.settings_region_dialog_note),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 17.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp),
@@ -913,10 +949,10 @@ private fun RegionPickerDialog(
                 LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
                     item(key = "auto") {
                         RegionRow(
-                            title = "Авто (по IP)",
+                            title = stringResource(R.string.region_auto_ip),
                             subtitle = autoCountryCode?.let {
                                 "${Regions.nameFor(it)} · ${Regions.currencySummaryFor(it)}"
-                            } ?: "Определить автоматически",
+                            } ?: stringResource(R.string.region_auto_detect),
                             selected = regionOverride == null,
                             onClick = { onSelect(null) },
                         )
@@ -935,7 +971,7 @@ private fun RegionPickerDialog(
                     horizontalArrangement = Arrangement.End,
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("Закрыть", fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.common_close), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -959,13 +995,13 @@ private fun CurrencyPickerDialog(
         ) {
             Column(modifier = Modifier.fillMaxWidth().padding(top = 20.dp)) {
                 Text(
-                    text = "Валюта",
+                    text = stringResource(R.string.settings_currency_title),
                     style = MaterialTheme.typography.titleLarge.copy(fontSize = 19.sp, fontWeight = FontWeight.Bold),
                     modifier = Modifier.padding(horizontal = 20.dp),
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "Цены магазинов пересчитываются в выбранную валюту по курсу. Если валюта магазина совпадает, цена остаётся без «≈».",
+                    text = stringResource(R.string.settings_currency_dialog_note),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 17.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 20.dp),
@@ -974,8 +1010,8 @@ private fun CurrencyPickerDialog(
                 LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
                     item(key = "auto") {
                         RegionRow(
-                            title = "Авто (валюта магазинов)",
-                            subtitle = "Без пересчёта — цены в валюте каждого магазина",
+                            title = stringResource(R.string.settings_currency_auto),
+                            subtitle = stringResource(R.string.settings_currency_auto_dialog_subtitle),
                             selected = currencyOverride == null,
                             onClick = { onSelect(null) },
                         )
@@ -994,7 +1030,7 @@ private fun CurrencyPickerDialog(
                     horizontalArrangement = Arrangement.End,
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("Закрыть", fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.common_close), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }
@@ -1118,13 +1154,13 @@ private fun NotificationPermissionWarning(onOpenSettings: () -> Unit) {
             Spacer(Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Уведомления запрещены в системе",
+                    text = stringResource(R.string.settings_notifications_blocked_title),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = "Разрешите их для приложения, иначе переключатели не смогут показывать уведомления.",
+                    text = stringResource(R.string.settings_notifications_blocked_body),
                     style = MaterialTheme.typography.bodySmall.copy(lineHeight = 17.sp),
                 )
             }
@@ -1134,7 +1170,7 @@ private fun NotificationPermissionWarning(onOpenSettings: () -> Unit) {
                     contentColor = MaterialTheme.colorScheme.onErrorContainer,
                 ),
             ) {
-                Text("Открыть", fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.common_open), fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -1153,38 +1189,38 @@ private fun HowItWorksCard(intervalHours: Int) {
             verticalArrangement = Arrangement.spacedBy(9.dp),
         ) {
             Text(
-                text = "Как это работает",
+                text = stringResource(R.string.settings_how_title),
                 style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             InfoLine(
-                title = "Фоновая проверка",
-                body = "С выбранным интервалом ($intervalHours ч) при наличии интернета.",
+                title = stringResource(R.string.settings_how_background_title),
+                body = stringResource(R.string.settings_how_background_body, intervalHours),
             )
             InfoLine(
-                title = "Напоминания об окончании",
-                body = "За 24 часа и за 2 часа до конца временной раздачи Epic Games или Prime Gaming и скидки Epic Games или Steam, если магазин сообщает срок. Для этого должны быть включены уведомления соответствующего раздела.",
+                title = stringResource(R.string.settings_how_reminders_title),
+                body = stringResource(R.string.settings_how_reminders_body),
             )
             InfoLine(
-                title = "Тихие часы",
-                body = "Проверки и напоминания в это время переносятся на окончание тихих часов, если акция ещё не закончилась.",
+                title = stringResource(R.string.settings_quiet_hours_title),
+                body = stringResource(R.string.settings_how_quiet_body),
             )
             InfoLine(
-                title = "Только новые позиции",
-                body = "Повторно об уже показанных раздачах и скидках не сообщаем.",
+                title = stringResource(R.string.settings_how_new_title),
+                body = stringResource(R.string.settings_how_new_body),
             )
             InfoLine(
-                title = "Первый запуск",
-                body = "После включения приложение запоминает текущие позиции без уведомлений.",
+                title = stringResource(R.string.settings_how_first_title),
+                body = stringResource(R.string.settings_how_first_body),
             )
             InfoLine(
-                title = "Разрешение Android",
-                body = "На Android 13 и новее система спросит разрешение при включении переключателя.",
+                title = stringResource(R.string.settings_how_android_title),
+                body = stringResource(R.string.settings_how_android_body),
             )
             InfoLine(
-                title = "Проверить сейчас",
-                body = "Кнопка запускает проверку сразу, не дожидаясь фоновой, и не учитывает тихие часы.",
+                title = stringResource(R.string.settings_check_now),
+                body = stringResource(R.string.settings_how_check_now_body),
             )
         }
     }
@@ -1203,38 +1239,38 @@ private fun DataSourcesCard() {
             verticalArrangement = Arrangement.spacedBy(9.dp),
         ) {
             Text(
-                text = "Что важно знать о данных",
+                text = stringResource(R.string.settings_about_title),
                 style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             InfoLine(
-                title = "Регион и валюта",
-                body = "Регион задаёт страну для цен Epic Games, Steam и GOG. Выбранная валюта пересчитывает все цены по курсу; цены в родной валюте магазина показываются без «≈».",
+                title = stringResource(R.string.settings_section_region_currency),
+                body = stringResource(R.string.settings_about_region_body),
             )
             InfoLine(
-                title = "Курсы валют",
-                body = "Загружаются с open.er-api.com и кешируются. Если курса нет, цены остаются в валюте магазинов.",
+                title = stringResource(R.string.settings_about_rates_title),
+                body = stringResource(R.string.settings_about_rates_body),
             )
             InfoLine(
-                title = "Humble Bundle",
-                body = "Цены витрины обычно указаны в USD и не зависят от ручного выбора региона; при выбранной валюте они пересчитываются по курсу.",
+                title = stringResource(R.string.settings_about_humble_title),
+                body = stringResource(R.string.settings_about_humble_body),
             )
             InfoLine(
-                title = "Prime Gaming",
-                body = "Бесплатные игры доступны только с подпиской Amazon Prime.",
+                title = stringResource(R.string.settings_about_prime_title),
+                body = stringResource(R.string.settings_about_prime_body),
             )
             InfoLine(
-                title = "GOG «Бесплатно»",
-                body = "Это бесплатные игры каталога GOG, а не временные раздачи.",
+                title = stringResource(R.string.settings_about_gog_title),
+                body = stringResource(R.string.settings_about_gog_body),
             )
             InfoLine(
-                title = "Сроки скидок",
-                body = "Epic Games и Steam сообщают дату окончания для части скидок; у остальных позиций, а также у GOG и Humble Bundle срок окончания неизвестен, поэтому для них нет таймера и напоминаний.",
+                title = stringResource(R.string.settings_about_deadlines_title),
+                body = stringResource(R.string.settings_about_deadlines_body),
             )
             InfoLine(
-                title = "Виджет рабочего стола",
-                body = "Показывает до четырёх актуальных или ближайших раздач. Добавьте виджет NerfPrice на рабочий стол через меню лаунчера.",
+                title = stringResource(R.string.settings_about_widget_title),
+                body = stringResource(R.string.settings_about_widget_body),
             )
         }
     }

@@ -1,6 +1,8 @@
 package dev.ars.egsfreebies.data
 
 import android.text.Html
+import dev.ars.egsfreebies.Loc
+import dev.ars.egsfreebies.R
 import okhttp3.Request
 import java.net.URLDecoder
 import java.util.Locale
@@ -27,7 +29,7 @@ internal object HumbleStore {
             .url(STORE_URL)
             .header("User-Agent", Http.BROWSER_USER_AGENT)
             .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
-            .header("Accept-Language", "en-US,en;q=0.9")
+            .header("Accept-Language", Loc.acceptLanguage)
             .build()
         val html = Http.execute(request)
         parseDiscounts(html)
@@ -35,7 +37,7 @@ internal object HumbleStore {
 
     internal fun parseDiscounts(html: String): List<Deal> {
         val chunks = html.split("data-testid=\"product-card\"").drop(1)
-        if (chunks.isEmpty()) throw ApiException("Неожиданный формат ответа Humble Bundle")
+        if (chunks.isEmpty()) throw ApiException(Loc.s(R.string.store_error_humble_format))
         val seen = HashSet<String>()
         val deals = ArrayList<Deal>()
         for (chunk in chunks) {

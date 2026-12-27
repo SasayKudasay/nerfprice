@@ -1,5 +1,7 @@
 package dev.ars.egsfreebies.data
 
+import dev.ars.egsfreebies.Loc
+import dev.ars.egsfreebies.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -30,7 +32,7 @@ internal object Http {
     suspend fun execute(httpClient: OkHttpClient, request: Request): String = withContext(Dispatchers.IO) {
         httpClient.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw HttpException(response.code)
-            response.body?.string() ?: throw IOException("Пустой ответ сервера")
+            response.body?.string() ?: throw IOException(Loc.s(R.string.http_empty_response))
         }
     }
 
@@ -46,6 +48,6 @@ internal object Http {
                 if (attempt < attempts) delay(700L * attempt)
             }
         }
-        throw last ?: IOException("Неизвестная ошибка сети")
+        throw last ?: IOException(Loc.s(R.string.http_network_unknown))
     }
 }

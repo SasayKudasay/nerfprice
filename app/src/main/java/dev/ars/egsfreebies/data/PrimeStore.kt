@@ -1,5 +1,7 @@
 package dev.ars.egsfreebies.data
 
+import dev.ars.egsfreebies.Loc
+import dev.ars.egsfreebies.R
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
@@ -21,7 +23,7 @@ import java.util.Locale
 internal object PrimeStore {
     private const val HOME_URL = "https://luna.amazon.com/claims/home?g=s"
     private const val GRAPHQL_URL = "https://luna.amazon.com/graphql"
-    private const val LOCALE = "ru-RU"
+    private val LOCALE: String get() = Loc.apiLocale
     private const val PAGE_SIZE = 30
     private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
 
@@ -89,12 +91,12 @@ internal object PrimeStore {
             .url(HOME_URL)
             .header("User-Agent", Http.BROWSER_USER_AGENT)
             .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
-            .header("Accept-Language", "en-US,en;q=0.9")
+            .header("Accept-Language", Loc.acceptLanguage)
             .build()
         val home = Http.execute(client, homeRequest)
         val csrf = CSRF_RE.find(home)?.groupValues?.get(1)
             ?: CSRF_REVERSE_RE.find(home)?.groupValues?.get(1)
-            ?: throw ApiException("Prime Gaming не выдал токен сессии")
+            ?: throw ApiException(Loc.s(R.string.store_error_prime_token))
 
         val payload = JSONObject().apply {
             put("operationName", "OffersContext_Offers_And_Items")
@@ -116,16 +118,17 @@ internal object PrimeStore {
             .header("Origin", "https://luna.amazon.com")
             .header("Referer", "https://luna.amazon.com/")
             .header("csrf-token", csrf)
-            .header("prime-gaming-language", "en-US")
+            .header("Accept-Language", Loc.acceptLanguage)
+            .header("prime-gaming-language", LOCALE)
             .post(payload.toString().toRequestBody(JSON_MEDIA))
             .build()
         val response = JSONObject(Http.execute(client, request))
         val errors = response.optJSONArray("errors")
         if (errors != null && errors.length() > 0) {
-            throw ApiException("Prime Gaming вернул ошибку")
+            throw ApiException(Loc.s(R.string.store_error_prime_error))
         }
         val data = response.optJSONObject("data")
-            ?: throw ApiException("Неожиданный формат ответа Prime Gaming")
+            ?: throw ApiException(Loc.s(R.string.store_error_prime_format))
         val rawItems = ArrayList<JSONObject>()
         rawItems += data.optJSONObject("games")?.optJSONArray("items").orEmptyObjects()
         rawItems += data.optJSONObject("expiring")?.optJSONArray("items").orEmptyObjects()

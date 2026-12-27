@@ -1,6 +1,8 @@
 package dev.ars.egsfreebies.data
 
 import android.text.Html
+import dev.ars.egsfreebies.Loc
+import dev.ars.egsfreebies.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -14,7 +16,7 @@ import java.util.Locale
 internal object SteamStore {
     private const val SEARCH_URL = "https://store.steampowered.com/search/results/"
     private const val FEATURED_URL = "https://store.steampowered.com/api/featuredcategories"
-    private const val LANGUAGE = "russian"
+    private val LANGUAGE: String get() = Loc.steamLanguage
     private const val STEAM_FREE_LIMIT = 50
     private const val EXPIRATION_CACHE_MS = 2L * 60L * 1000L
 
@@ -135,11 +137,11 @@ internal object SteamStore {
             .url(buildUrl(extra, cc))
             .header("User-Agent", Http.USER_AGENT)
             .header("Accept", "application/json, text/javascript, */*; q=0.01")
-            .header("Accept-Language", "ru-RU,ru;q=0.9,en;q=0.8")
+            .header("Accept-Language", Loc.acceptLanguage)
             .build()
         val payload = JSONObject(Http.execute(request))
         val html = payload.stringOrNull("results_html")
-            ?: throw ApiException("Неожиданный формат ответа Steam")
+            ?: throw ApiException(Loc.s(R.string.store_error_steam_format))
         val seen = HashSet<String>()
         val result = ArrayList<Deal>()
         for (item in parseRows(html, country = country)) {
@@ -196,7 +198,7 @@ internal object SteamStore {
                     imageAspectRatio = 460f / 215f,
                     discountPercent = minOf(discount, 100),
                     originalPrice = originalPrice,
-                    finalPrice = if (isFree) "Бесплатно" else finalPrice,
+                    finalPrice = if (isFree) Loc.s(R.string.label_free) else finalPrice,
                     originalAmount = originalAmount,
                     finalAmount = if (isFree) 0.0 else finalCents / 100.0,
                     priceCurrency = currency.orEmpty(),

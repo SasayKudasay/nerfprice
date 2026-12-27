@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.view.View
 import android.widget.RemoteViews
+import dev.ars.egsfreebies.Loc
 import dev.ars.egsfreebies.MainActivity
 import dev.ars.egsfreebies.R
 import dev.ars.egsfreebies.data.DataCache
@@ -64,14 +65,14 @@ class FreebiesWidgetProvider : AppWidgetProvider() {
 
             views.setTextViewText(
                 R.id.widget_title,
-                if (showUpcoming) "NerfPrice · Скоро бесплатно" else "NerfPrice · Сейчас бесплатно",
+                if (showUpcoming) Loc.s(R.string.widget_title_upcoming) else Loc.s(R.string.widget_title_current),
             )
             views.setTextViewText(
                 R.id.widget_subtitle,
                 when {
-                    refreshing -> "Обновляем данные…"
-                    data == null -> "Откройте приложение, чтобы загрузить данные"
-                    else -> data.regionLabel.ifBlank { "Раздачи и скидки магазинов" }
+                    refreshing -> Loc.s(R.string.widget_refreshing)
+                    data == null -> Loc.s(R.string.widget_open_app_hint)
+                    else -> data.regionLabel.ifBlank { Loc.s(R.string.widget_subtitle_fallback) }
                 },
             )
 
@@ -117,13 +118,13 @@ class FreebiesWidgetProvider : AppWidgetProvider() {
             views.setViewVisibility(R.id.widget_empty, if (items.isEmpty()) View.VISIBLE else View.GONE)
             views.setTextViewText(
                 R.id.widget_empty,
-                if (showUpcoming) "Будущих раздач пока нет" else "Сейчас нет активных раздач",
+                if (showUpcoming) Loc.s(R.string.widget_empty_upcoming) else Loc.s(R.string.widget_empty_current),
             )
             views.setTextViewText(
                 R.id.widget_footer,
                 when {
                     data == null -> ""
-                    else -> "Обновлено ${data.updatedText}"
+                    else -> Loc.s(R.string.widget_updated, data.updatedText)
                 },
             )
             return views

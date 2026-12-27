@@ -1,9 +1,13 @@
 package dev.ars.egsfreebies.ui
 
+import dev.ars.egsfreebies.Loc
+import dev.ars.egsfreebies.R
+
 import android.app.Application
 import android.os.Build
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import dev.ars.egsfreebies.data.AppLanguage
 import dev.ars.egsfreebies.data.Currencies
 import dev.ars.egsfreebies.data.DISCOUNT_PAGE_SIZE
 import dev.ars.egsfreebies.data.DataCache
@@ -21,6 +25,7 @@ import dev.ars.egsfreebies.data.StoresRepository
 import dev.ars.egsfreebies.data.ThemeMode
 import dev.ars.egsfreebies.data.IconVariant
 import dev.ars.egsfreebies.notifications.NotificationScheduler
+import dev.ars.egsfreebies.notifications.Notifier
 import dev.ars.egsfreebies.update.AppVersion
 import dev.ars.egsfreebies.update.UpdateInstaller
 import dev.ars.egsfreebies.update.UpdateRepository
@@ -77,6 +82,7 @@ data class EgsUiState(
     val freebieNotificationsEnabled: Boolean = false,
     val discountNotificationsEnabled: Boolean = false,
     val storeNotifications: Map<StoreId, Boolean> = StoreId.entries.associateWith { true },
+    val language: AppLanguage = AppLanguage.SYSTEM,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val iconVariant: IconVariant = IconVariant.GRAPHITE,
     val compactMode: Boolean = false,
@@ -121,6 +127,7 @@ class EgsViewModel(application: Application) : AndroidViewModel(application) {
                 freebieNotificationsEnabled = settings.freebieNotificationsEnabled,
                 discountNotificationsEnabled = settings.discountNotificationsEnabled,
                 storeNotifications = settings.storeNotificationsSnapshot(),
+                language = settings.language,
                 themeMode = settings.themeMode,
                 iconVariant = settings.iconVariant,
                 compactMode = settings.compactMode,
@@ -172,7 +179,7 @@ class EgsViewModel(application: Application) : AndroidViewModel(application) {
                 val conversionFailed = targetCurrency != null &&
                     (rates == null || rates[targetCurrency] == null)
                 val conversionNotice = if (conversionFailed) {
-                    "Не удалось загрузить курсы валют — цены показаны в валюте магазинов."
+                    Loc.s(R.string.conversion_notice)
                 } else {
                     null
                 }
@@ -374,6 +381,14 @@ class EgsViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
         refresh(force = true)
+    }
+
+    fun setLanguage(language: AppLanguage) {
+        if (settings.language == language) return
+        settings.language = language
+        Loc.refresh()
+        Notifier.refreshChannels(getApplication())
+        resetPricingAndRefresh { it.copy(language = language) }
     }
 
     fun setThemeMode(mode: ThemeMode) {

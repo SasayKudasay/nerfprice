@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -139,7 +140,7 @@ private fun StoreChip(store: StoreId) {
 @Composable
 private fun CalendarTextButton(
     onClick: () -> Unit,
-    label: String = "Добавить в календарь",
+    label: String = stringResource(R.string.calendar_add_to_calendar),
 ) {
     val shape = RoundedCornerShape(12.dp)
     Surface(
@@ -186,14 +187,18 @@ fun FreebieCard(
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
     onAddToCalendar: (() -> Unit)? = null,
-    calendarLabel: String = "Добавить в календарь",
+    calendarLabel: String = stringResource(R.string.calendar_add_to_calendar),
 ) {
     val now = Instant.now()
     val dateText = if (isCurrent) {
         val remaining = Dates.remainingText(item.end, now)
-        if (remaining != null) "До ${item.endText} · $remaining" else "До ${item.endText}"
+        if (remaining != null) {
+            stringResource(R.string.dates_until_with_remaining, item.endText, remaining)
+        } else {
+            stringResource(R.string.dates_until, item.endText)
+        }
     } else {
-        "С ${item.startText} по ${item.endText}"
+        stringResource(R.string.card_freebie_period, item.startText, item.endText)
     }
     val urgent = isCurrent && Dates.isEndingSoon(item.end, now)
 
@@ -251,7 +256,7 @@ fun FreebieCard(
                 ) {
                     RemoteImage(
                         primaryUrl = item.imageUrl,
-                        contentDescription = "Обложка: ${item.title}",
+                        contentDescription = stringResource(R.string.common_cover_description, item.title),
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
@@ -261,7 +266,7 @@ fun FreebieCard(
                         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        StatusChip(text = if (isCurrent) "Сейчас" else "Скоро", isCurrent = isCurrent)
+                        StatusChip(text = if (isCurrent) stringResource(R.string.label_now) else stringResource(R.string.label_soon), isCurrent = isCurrent)
                         StoreChip(store = item.store)
                     }
                     Spacer(Modifier.height(8.dp))
@@ -329,7 +334,7 @@ private fun WideFreebieCard(
             Box(modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
                 RemoteImage(
                     primaryUrl = item.imageUrl,
-                    contentDescription = "Обложка: ${item.title}",
+                    contentDescription = stringResource(R.string.common_cover_description, item.title),
                     modifier = Modifier.fillMaxSize(),
                 )
                 Row(
@@ -351,7 +356,7 @@ private fun WideFreebieCard(
                         shape = RoundedCornerShape(50),
                     ) {
                         Text(
-                            text = if (isCurrent) "Сейчас" else "Скоро",
+                            text = if (isCurrent) stringResource(R.string.label_now) else stringResource(R.string.label_soon),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
@@ -467,7 +472,7 @@ private fun CompactFreebieCard(
             ) {
                 RemoteImage(
                     primaryUrl = item.imageUrl,
-                    contentDescription = "Обложка: ${item.title}",
+                    contentDescription = stringResource(R.string.common_cover_description, item.title),
                     modifier = Modifier.fillMaxSize(),
                 )
             }
@@ -480,7 +485,7 @@ private fun CompactFreebieCard(
                         shape = RoundedCornerShape(50),
                     ) {
                         Text(
-                            text = if (isCurrent) "Сейчас" else "Скоро",
+                            text = if (isCurrent) stringResource(R.string.label_now) else stringResource(R.string.label_soon),
                             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
                             modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
                         )
@@ -587,7 +592,7 @@ fun DealCard(
                 RemoteImage(
                     primaryUrl = deal.imageUrl,
                     fallbackUrl = deal.fallbackImageUrl,
-                    contentDescription = "Обложка: ${deal.title}",
+                    contentDescription = stringResource(R.string.common_cover_description, deal.title),
                     modifier = Modifier.fillMaxSize(),
                 )
                 Surface(
@@ -597,7 +602,7 @@ fun DealCard(
                     shape = RoundedCornerShape(9.dp),
                 ) {
                     Text(
-                        text = if (isFree) "Бесплатно" else "−${deal.discountPercent}%",
+                        text = if (isFree) stringResource(R.string.label_free) else "−${deal.discountPercent}%",
                         style = MaterialTheme.typography.labelMedium.copy(
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
@@ -639,7 +644,7 @@ fun DealCard(
                         )
                         if (onAddToCalendar != null) {
                             Spacer(Modifier.width(8.dp))
-                            CalendarTextButton(onClick = onAddToCalendar, label = "В календарь")
+                            CalendarTextButton(onClick = onAddToCalendar, label = stringResource(R.string.calendar_short))
                         }
                     }
                     Spacer(Modifier.height(8.dp))
@@ -653,7 +658,7 @@ fun DealCard(
                     Row(modifier = Modifier.weight(1f)) {
                         if (isFree) {
                             Text(
-                                text = "Бесплатно",
+                                text = stringResource(R.string.label_free),
                                 style = MaterialTheme.typography.titleMedium.copy(
                                     fontSize = 18.sp,
                                     fontWeight = FontWeight.Bold,
@@ -730,7 +735,7 @@ private fun CompactDealCard(
                 RemoteImage(
                     primaryUrl = deal.imageUrl,
                     fallbackUrl = deal.fallbackImageUrl,
-                    contentDescription = "Обложка: ${deal.title}",
+                    contentDescription = stringResource(R.string.common_cover_description, deal.title),
                     modifier = Modifier.fillMaxSize(),
                 )
                 Surface(
@@ -740,7 +745,7 @@ private fun CompactDealCard(
                     shape = RoundedCornerShape(6.dp),
                 ) {
                     Text(
-                        text = if (isFree) "Бесплатно" else "−${deal.discountPercent}%",
+                        text = if (isFree) stringResource(R.string.label_free) else "−${deal.discountPercent}%",
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
@@ -764,7 +769,7 @@ private fun CompactDealCard(
                 Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
-                        text = if (isFree) "Бесплатно" else deal.finalPrice.ifEmpty { "—" },
+                        text = if (isFree) stringResource(R.string.label_free) else deal.finalPrice.ifEmpty { "—" },
                         style = MaterialTheme.typography.labelLarge.copy(
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold,
@@ -805,7 +810,7 @@ private fun CompactDealCard(
                             ) {
                                 Icon(
                                     painter = painterResource(R.drawable.ic_calendar),
-                                    contentDescription = "В календарь",
+                                    contentDescription = stringResource(R.string.calendar_short),
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(15.dp),
                                 )

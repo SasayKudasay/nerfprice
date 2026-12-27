@@ -1,166 +1,159 @@
 # NerfPrice — Android
 
-Самостоятельное Android-приложение (Kotlin + Jetpack Compose, Material 3) для бесплатных раздач и скидок Epic Games Store, Steam, GOG, Prime Gaming и Humble Bundle с ценами региона пользователя, пересчётом в выбранную валюту, уведомлениями, календарём, виджетом рабочего стола и обновлением прямо из приложения через GitHub Releases. Интерфейс — на русском языке.
+[**English**](README.md) | [Русский](README.ru.md)
 
-Пакет: `dev.ars.egsfreebies` · Название: **NerfPrice** · Версия: `1.6.0` (`versionCode 7`)
+![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)
+![Latest release](https://img.shields.io/github/v/release/SasayKudasay/nerfprice?label=release)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
+
+NerfPrice is an independent Android app (Kotlin + Jetpack Compose, Material 3) for free giveaways and discounts from **Epic Games Store, Steam, GOG, Prime Gaming, and Humble Bundle**. It shows prices for your region, converts them into a currency of your choice, and adds end-date countdowns, reminders, calendar integration, notifications, a home-screen widget, and in-app updates through GitHub Releases.
+
+The interface is available in **English and Russian**; choose **System / English / Русский** in Settings. English is the default for every system language other than Russian.
+
+Package: `dev.ars.egsfreebies` · App name: **NerfPrice** · Version: `1.7.0` (`versionCode 8`)
+
+> Screenshots below show the Russian UI; a complete English UI is available in the app.
 
 <p align="center">
-  <img src="preview/screenshots/01-free-now.png" width="180" alt="Бесплатные раздачи сейчас">
-  <img src="preview/screenshots/02-steam-discounts.png" width="180" alt="Скидки Steam с поиском, фильтром и сортировкой">
-  <img src="preview/screenshots/03-epic-discounts.png" width="180" alt="Скидки Epic Games со сроками окончания">
-  <img src="preview/screenshots/04-prime-free.png" width="180" alt="Бесплатные игры Prime Gaming">
+  <img src="preview/screenshots/01-free-now.png" width="180" alt="Free giveaways available now">
+  <img src="preview/screenshots/02-steam-discounts.png" width="180" alt="Steam discounts with search, filters and sorting">
+  <img src="preview/screenshots/03-epic-discounts.png" width="180" alt="Epic Games discounts with end dates">
+  <img src="preview/screenshots/04-prime-free.png" width="180" alt="Prime Gaming free games">
 </p>
 <p align="center">
-  <img src="preview/screenshots/05-settings-region.png" width="180" alt="Настройки региона и валюты">
-  <img src="preview/screenshots/06-settings-notifications.png" width="180" alt="Настройки уведомлений">
-  <img src="preview/screenshots/07-settings-appearance.png" width="180" alt="Настройки внешнего вида и обновления">
+  <img src="preview/screenshots/05-settings-region.png" width="180" alt="Region and currency settings">
+  <img src="preview/screenshots/06-settings-notifications.png" width="180" alt="Notification settings">
+  <img src="preview/screenshots/07-settings-appearance.png" width="180" alt="Appearance and update settings">
 </p>
 <p align="center">
-  <img src="preview/verification/app-widget-light.png" width="330" alt="Виджет NerfPrice (светлая тема)">
-  <img src="preview/verification/app-widget-dark.png" width="330" alt="Виджет NerfPrice (тёмная тема)">
+  <img src="preview/verification/app-widget-light.png" width="330" alt="NerfPrice widget (light theme)">
+  <img src="preview/verification/app-widget-dark.png" width="330" alt="NerfPrice widget (dark theme)">
 </p>
 <p align="center">
-  <img src="preview/icon-main-squircle.png" width="140" alt="Иконка NerfPrice «Графит»">
-  <img src="preview/icon-accent-squircle.png" width="140" alt="Иконка NerfPrice «Акцентная стрелка»">
+  <img src="preview/icon-main-squircle.png" width="140" alt="NerfPrice Graphite icon">
+  <img src="preview/icon-accent-squircle.png" width="140" alt="NerfPrice Accent Arrow icon">
 </p>
 
-## Скачать
+## Download
 
-Готовый APK публикуется в разделе **[Releases](../../releases/latest)**:
+The ready-to-install APK is published on the **[Releases](../../releases/latest)** page:
 
-- страница релиза: [`releases/latest`](../../releases/latest)
-- прямая ссылка на APK: [`releases/latest/download/NerfPrice.apk`](../../releases/latest/download/NerfPrice.apk)
+- Release page: [`releases/latest`](../../releases/latest)
+- Direct APK link: [`releases/latest/download/NerfPrice.apk`](../../releases/latest/download/NerfPrice.apk)
 
-| Параметр | Значение |
+| | |
 | --- | --- |
-| Файл | `NerfPrice.apk` (вложение релиза `v1.6.0`) |
-| Размер | 8 345 078 байта (8,0 МБ) |
-| SHA-256 | `2c8fad81df6ce2a1f027fa38be964f1f9c55639f5fdd333482ce831f58f3e1a6` |
-| Минимальная версия | Android 8.0 (API 26) |
-| Целевая версия | Android 15 (API 35) |
-| Подпись | Release-ключ `NerfPrice` (RSA 4096, APK Signature Scheme v2, non-debuggable) |
+| File | `NerfPrice.apk` (release `v1.7.0`) |
+| Size | 8,548,726 bytes (8.2 MB) |
+| SHA-256 | `8748b8f54bc5ddfe24772ebae8ffe65a0ce059aa84ccd3480cd2cd1871d4b1ed` |
+| Minimum Android | Android 8.0 (API 26) |
+| Target Android | Android 15 (API 35) |
+| Signature | Release key `NerfPrice` (RSA 4096, APK Signature Scheme v2, non-debuggable) |
 
-Имя файла без версии (`NerfPrice.apk`) нужно для встроенного обновления в версиях 1.4.0 и ниже: они умеют искать только его.
+The single asset name `NerfPrice.apk` is also used by the built-in updater. Release sizes and SHA-256 values refer to the build of December 27, 2026; after rebuilding locally, verify the new APK with `sha256sum NerfPrice.apk`.
 
-Размер и SHA-256 указаны для сборки от 25 декабря 2026 года; после каждой пересборки проверяйте актуальные значения командой `sha256sum NerfPrice.apk`.
+### Installation
 
-### Установка на телефон
-
-1. Скачайте `NerfPrice.apk` со страницы [Releases](../../releases/latest) или соберите APK самостоятельно (см. раздел «Сборка»).
-2. Если ранее была установлена самая первая debug-версия «Бесплатные игры» с другим ключом подписи, её нужно один раз удалить: Android не разрешает обновить приложение APK с другим ключом подписи. Обновление поверх версий 1.2.0 и новее устанавливается без удаления.
-3. Откройте файл на телефоне и разрешите установку из этого источника, если система попросит. Если Play Protect покажет предупреждение об установке приложения из неизвестного источника (это стандартное поведение для APK вне Google Play), выберите «Всё равно установить» / «Установить без проверки».
-4. Либо по USB с включённой отладкой:
+1. Download `NerfPrice.apk` from [Releases](../../releases/latest) or build it yourself (see [Build from source](#build-from-source)).
+2. Open the file on your phone and allow installation from this source if Android asks. Play Protect may show the standard warning for apps distributed outside Google Play — choose **Install anyway** / **Install without verification**.
+3. Updates over version 1.2.0 or newer are installed in place with the same signing key, keeping settings and data. If you still have the very first debug build (“Бесплатные игры”), uninstall it once because it was signed with a different key.
+4. Or install over USB with debugging enabled:
    ```bash
    adb install -r NerfPrice.apk
    ```
 
-APK подписан собственным release-ключом и не содержит отладочного флага (`debuggable`), поэтому причин для предупреждения, связанных с debug-сборкой, нет. Для APK, распространяемых в обход Google Play, Play Protect всё равно может показывать стандартное предупреждение о неизвестном разработчике.
+No account, login, API key, or third-party store credentials are required: NerfPrice reads publicly available storefront pages and APIs.
 
-## Что нового в 1.6.0
+## What's new in 1.7.0
 
-- **Кнопка «Показать ещё» в скидках**: списки скидок Epic Games, Steam и GOG показывают по 30 позиций, а следующие подгружаются по нажатию только для текущего магазина. Фоновые проверки и уведомления работают по-прежнему по первой порции (топ-30). Для Humble Bundle подгрузки нет: его страница не отдаёт следующие позиции.
-- **Порядок подгрузки**: новые позиции добавляются в конец списка, уже показанные не переставляются.
-- **Сортировка «По загрузке»**: по умолчанию карточки идут в порядке загрузки. Выбранная сортировка сохраняется, пока приложение открыто, и сбрасывается при его закрытии.
+- **Full English localization**: the interface, dates, prices, errors, notifications, calendar events, widget, and store requests are now available in English. Russian is preserved, and English is the default for all system locales except Russian.
+- **Language picker in Settings**: a new **Language** section with **System**, **English**, and **Русский**. The choice is saved and applied immediately across the whole app — including notification channel names, price formatting (`en-US` or `ru-RU`), dates, the widget, and store data, which is reloaded in the selected language.
+- **Localized store content**: Epic Games, Steam, GOG, Prime Gaming, and Humble Bundle now receive the selected language, so game titles and descriptions come back in that language; fallback store links follow the language too.
+- Everything from 1.6.0 is included: **Show more** for discounts, load-order sorting, deadlines and reminders, filters, calendar integration, five stores, the widget, and in-app updates via GitHub Releases.
 
-## Что нового в 1.5.0
+## Features
 
-- **Сроки и обратный отсчёт на карточках**: у текущих раздач Epic Games и Prime Gaming, а также у скидок Epic Games и Steam, для которых магазин сообщает дату окончания, показывается срок и сколько осталось — например, «До 29 дек., 21:00 · осталось 5 дней 9 ч». За 2 часа до конца срок подсвечивается красным.
-- **Напоминания за 24 часа и за 2 часа до окончания**: для временных раздач Epic Games и Prime Gaming и для скидок Epic Games и Steam с известным сроком. Если приложение узнало о скидке уже внутри 24-часового окна, приходит одно напоминание; срочное 2-часовое отменяет суточное. Уведомления о раздачах и о скидках приходят в разные каналы.
-- **Фильтр «Скоро закончатся» и сортировка «По сроку»**: в списках скидок можно оставить только предложения с окончанием в ближайшие 48 часов и отсортировать по близости срока (предложения без известного срока идут в конце). Если у магазина нет сроков, фильтр и сортировка по сроку не показываются.
-- **Окончание в календарь**: у текущих раздач и скидок с известным сроком появилась кнопка добавления напоминания в календарь телефона за 30 минут до окончания (или сразу, если до конца меньше 30 минут); у будущих раздач по-прежнему добавляется старт.
-- **Данные о сроках**: для скидок Epic Games срок берётся из GraphQL `promotions.promotionalOffers`, для Steam — из `featuredcategories.specials[].discount_expiration` (до 10 специальных предложений, кеш 2 минуты); для GOG и Humble Bundle срок в используемых API отсутствует, поэтому там дат и напоминаний нет.
-- Все возможности 1.4.0 сохранены: пять магазинов, регион и валюта, поиск и сортировка, уведомления, календарь, темы, варианты иконки, компактный список, виджет рабочего стола и обновление через GitHub Releases.
+### Stores and sections
 
-## Что умеет
+- **Epic Games**: **Free now** (active giveaways), **Upcoming** (announced future giveaways), **Calendar** (Epic Games and Prime Gaming future giveaways grouped by date), and **Discounts** (top 30 deals).
+- **Steam**: **Free** (100% off) and **Discounts** (top 30 deals).
+- **GOG**: **Free** (permanently free catalog games, not time-limited giveaways) and **Discounts** (top 30 deals).
+- **Prime Gaming**: **Now** and **Upcoming** — games included with an Amazon Prime subscription (not available without one).
+- **Humble Bundle**: **Discounts** (top 30 storefront deals).
+- Each store has its own accent color, section counters, and cover art. Future giveaways can be added to the phone's calendar through the standard `ACTION_INSERT` intent without calendar permissions.
+- **Deadlines**: active Epic Games and Prime Gaming giveaways and Epic Games / Steam discounts show their end date and a countdown when the store reports one. Deadlines turning red mean less than 2 hours remain. Deadlines and calendar buttons stay visible in compact mode.
+- **Show more**: discount lists for Epic Games, Steam, and GOG start with 30 items and load the next page on demand for the current store; new items are appended to the end. Humble Bundle has no pagination because its storefront does not return further pages.
 
-### Магазины и разделы
+### Region and currency
 
-- **Epic Games**: вкладки «Сейчас» (идут раздачи), «Скоро» (анонсированные будущие раздачи), «Календарь» (будущие раздачи Epic Games и Prime Gaming по датам) и «Скидки» (топ-30 предложений магазина).
-- **Steam**: вкладки «Раздачи» (бесплатные на 100%) и «Скидки» (топ-30 скидок).
-- **GOG**: вкладки «Бесплатно» (постоянно бесплатные игры каталога GOG, а не временные раздачи) и «Скидки» (топ-30 скидок).
-- **Prime Gaming**: вкладки «Сейчас» и «Скоро» — игры, которые можно забрать бесплатно с подпиской Amazon Prime (без подписки они недоступны).
-- **Humble Bundle**: вкладка «Скидки» (топ-30 предложений витрины).
-- У каждого магазина свой цветовой акцент, счётчики разделов и обложки; вкладки «Календарь» и «Скоро» позволяют добавить старт будущей раздачи в календарь телефона стандартным `ACTION_INSERT` (без запроса разрешений на календарь).
-- **Сроки окончания**: на карточках текущих раздач Epic Games и Prime Gaming показывается дата окончания и обратный отсчёт («До 24 дек., 21:00 · 9 ч 27 мин.»), на карточках скидок Epic Games и Steam — дата и остаток времени, если магазин его сообщил. За ≤2 часа срок выделяется красным. В компактном режиме срок и кнопка календаря тоже отображаются.
+- **Region** controls the country used by Epic Games, Steam, and GOG. By default it is detected automatically by IP through `https://www.cloudflare.com/cdn-cgi/trace` (falling back to `US`). You can choose any of 30 countries manually or return to **Auto (by IP)**.
+- **Humble Bundle** shows storefront prices (usually USD) and does not depend on the manual region; **Prime Gaming** is region-independent.
+- **Display currency** is configured separately: **Auto (store currency)** keeps each store's native currency for the selected region, or pick one of 27 currencies: USD, EUR, GBP, RUB, UAH, KZT, UZS, TRY, PLN, CZK, CHF, NOK, SEK, DKK, HUF, RON, BRL, MXN, CAD, AUD, NZD, JPY, KRW, CNY, INR, SGD, HKD.
+- **Currency conversion** uses `https://open.er-api.com/v6/latest/USD`. Rates are cached for 12 hours; when offline, the last cached rates are used. If a rate is missing, prices stay in store currencies and a notice appears in the header.
+- Store-currency prices are shown as-is; converted prices are prefixed with `≈`. The mark is omitted when the store currency matches the selected currency. Formatting follows the selected language: Russian `ru-RU` (`12,34 $`, `1 234,56 ₽`) or English `en-US` (`$12.34`, `$1,234.56`). JPY, KRW, HUF, UZS, VND, IDR, CLP, and ISK are displayed without decimals; Epic Games API amounts for those currencies are handled accordingly.
+- GOG receives the region currency from its catalog (`gogCurrencyCode`); unknown auto-detected regions omit the currency parameter and GOG returns USD; Hong Kong returns USD for GOG.
 
-### Регион и валюта
+### Search, filters, and sorting
 
-- **Регион** определяет страну, для которой Epic Games, Steam и GOG показывают цены. По умолчанию — автоматически по IP через `https://www.cloudflare.com/cdn-cgi/trace` (при ошибке — `US`). В настройках можно выбрать страну вручную (30 вариантов: США, Узбекистан, Казахстан, Россия, Украина, Турция, Индия, Германия, Франция, Испания, Италия, Великобритания, Польша, Чехия, Швейцария, Норвегия, Швеция, Дания, Венгрия, Румыния, Бразилия, Мексика, Канада, Австралия, Новая Зеландия, Япония, Южная Корея, Китай, Сингапур, Гонконг) или вернуться к «Авто (по IP)».
-- **Humble Bundle** показывает цены витрины (обычно в USD) и не зависит от ручного выбора региона; **Prime Gaming** от региона не зависит.
-- **Валюта отображения** выбирается отдельно: «Авто (валюта магазинов)» — показывать нативную валюту каждого магазина для выбранного региона, либо одна из 27 валют: USD, EUR, GBP, RUB, UAH, KZT, UZS, TRY, PLN, CZK, CHF, NOK, SEK, DKK, HUF, RON, BRL, MXN, CAD, AUD, NZD, JPY, KRW, CNY, INR, SGD, HKD.
-- **Пересчёт по курсу**: выбранная валюта применяется ко всем магазинам через публичный сервис `https://open.er-api.com/v6/latest/USD`. Курсы кешируются на 12 часов; при недоступности сети используется последний сохранённый кеш. Если курса нет, цены остаются в валютах магазинов, а в шапке появляется предупреждение.
-- Цены в валюте магазина показываются без пометки, пересчитанные — со знаком «≈» (`≈ 15,71 ₽`, `≈ 808 ¥`). Если валюта магазина совпадает с выбранной, пометка «≈» не ставится. Формат — русская локаль (`ru-RU`): запятая в дробной части, пробел между разрядами, символ валюты после числа (`12,34 $`, `1 234,56 ₽`). Для JPY, KRW, HUF, UZS, VND, IDR, CLP, ISK дробная часть не показывается; в API Epic Games для JPY, KRW, VND, CLP, IDR, ISK суммы приходят не в сотых и обрабатываются соответствующим образом.
-- Для GOG передаётся валюта региона из справочника (`gogCurrencyCode`); для неизвестного автоопределённого региона параметр валюты не передаётся, и каталог сам отдаёт USD; для Гонконга GOG возвращает USD.
+- Discount lists include **Search by title** with a clear button, **50%+ off**, **Ending soon** (ending within 48 hours), and sorting by **Discount**, **Price**, **Title**, **Deadline**, plus **Load order** (default). The active sort option is highlighted.
+- The deadline filter and sort are shown only where offers with a known end date exist; offers without a deadline go last when sorting by deadline.
+- Search works within the loaded list (top 30 or loaded pages), not across the entire store catalog.
 
-### Поиск, фильтр и сортировка
+### Notifications and reminders
 
-- В списках скидок доступны строка **«Поиск по названию»** с кнопкой очистки, фильтр **«От 50%»**, фильтр **«Скоро закончатся»** (окончание в ближайшие 48 часов) и сортировка **«По скидке»**, **«По цене»**, **«По названию»**, **«По сроку»** (активный вариант подсвечен). Фильтр и сортировка по сроку показываются только там, где есть предложения с известным сроком; в конце сортировки «По сроку» идут предложения без срока.
+- Two independent switches: **Free giveaways** (Epic Games, Steam, GOG, Prime Gaming) and **Discounts** (top 30 from Epic, Steam, GOG, Humble Bundle), each with per-store toggles: Epic Games, Steam, GOG, Prime Gaming, Humble Bundle.
+- Notifications are sent **only for new items**: enabling a category (or installing the app) records the current items as a baseline without notifying; new giveaways, discounts, and upcoming → active transitions are reported once. State is tracked for all stores even when their notifications are off, so enabling a store does not report old items.
+- **Background checks** use WorkManager with a network constraint: every **1 / 3 / 6 hours** (default 3 h). Android may delay background work to save battery.
+- **Ending-soon reminders**: **24 hours** and **2 hours** before an active Epic Games or Prime Gaming giveaway or Epic Games / Steam discount ends, when notifications for that section and store are enabled. If the 24-hour moment has already passed, one reminder is sent; sending the 2-hour reminder marks the 24-hour one as handled. Each deadline is reminded at most once, and the next reminder is scheduled automatically. Keys from versions up to 1.4.0 are recognized so upgrading does not send duplicate reminders.
+- **Quiet hours** (default 23:00–08:00, start and end configurable): background checks and reminders are postponed until quiet hours end if the offer has not expired. **Check now** runs immediately and ignores quiet hours.
+- **Android channels**: Free giveaways, Discounts, Giveaways ending (high priority), Discounts ending (high priority). On Android 13+ notification permission is requested when notifications are enabled; if denied, a warning with a button to system settings is shown. Tapping a notification opens the app.
+- Turning both category switches off cancels periodic work, reminders, and deferred checks.
 
-### Уведомления и напоминания
+### Appearance
 
-- Два независимых переключателя: **«Бесплатные раздачи»** (Epic Games, Steam, GOG, Prime Gaming) и **«Скидки»** (топ-30 Epic, Steam, GOG, Humble Bundle). Внутри — отдельные переключатели по магазинам: Epic Games, Steam, GOG, Prime Gaming, Humble Bundle.
-- Уведомления приходят **только о новых позициях**: при первом включении категории (или после установки) приложение запоминает текущие позиции без уведомлений, дальше сообщает о новых раздачах, скидках и переходе «Скоро» → «Сейчас». Повторно об уже показанном не сообщается. Состояние хранится для всех магазинов, даже если их уведомления выключены, чтобы после включения не присылать старые позиции.
-- **Фоновая проверка** через WorkManager с ограничением по сети: интервал **1 / 3 / 6 часов** (по умолчанию 3 ч). Android может откладывать фоновые задачи для экономии заряда.
-- **Напоминания об окончании**: за **24 часа** и за **2 часа** до конца временной раздачи Epic Games или Prime Gaming и скидки Epic Games или Steam с известным сроком (если включены уведомления соответствующего раздела и этого магазина). Если 24-часовой момент уже прошёл, приходит одно напоминание; при отправке 2-часового суточное считается отправленным. Повторно об одном и том же сроке не сообщается, следующее напоминание планируется автоматически. После обновления с версии 1.4.0 старые ключи раздач учитываются, чтобы не прислать повторное напоминание.
-- **Тихие часы** (по умолчанию 23:00–08:00, начало и конец настраиваются): в это время фоновые проверки и напоминания не выполняются, а переносятся на окончание тихих часов, если акция ещё не закончилась. Кнопка **«Проверить сейчас»** запускает проверку немедленно и не учитывает тихие часы.
-- **Каналы Android**: «Бесплатные раздачи», «Скидки», «Окончание раздач» (высокий приоритет), «Окончание скидок» (высокий приоритет). На Android 13+ при включении запрашивается разрешение на уведомления; если оно запрещено, показывается предупреждение с кнопкой перехода в системные настройки. Нажатие на уведомление открывает приложение.
-- Выключение обоих переключателей снимает периодические задачи, напоминания и отложенные проверки.
+- **Theme**: System (default), Light, or Dark, with Material 3 palettes and per-store accent colors.
+- **App icon**: **Graphite** (default) or **Accent Arrow**, switched instantly in Settings without restarting. Both are adaptive icons (Android 8+) with a monochrome layer for themed icons on Android 13+, plus legacy and round bitmap variants.
+- **Compact list**: denser giveaway and discount cards fit more items on screen.
 
-### Внешний вид
+### Home-screen widget
 
-- **Тема**: системная (по умолчанию), светлая или тёмная. Собственные палитры Material 3 с бирюзовым, янтарным, зелёным и другими акцентами магазинов.
-- **Иконка приложения**: «Графит» (по умолчанию) и «Акцентная стрелка» — переключается в настройках сразу, без перезагрузки; обе адаптивные (Android 8+), с monochrome-слоем для тематических иконок Android 13+, и отдельными растровыми legacy-иконками и round-вариантами. Превью лежат в `preview/`.
-- **Компактный список**: карточки раздач и скидок становятся компактнее, на экран помещается больше позиций.
+- **4×2 widget** (resizable, minimum height 110 dp): shows up to four active giveaways, or the nearest upcoming ones if nothing is active. The header shows the region and currency (or “Refreshing data…”), and the footer shows the last update time.
+- **↻** triggers a background refresh (`WidgetRefreshWorker`) and updates the widget; **Open** and tapping a row open the app.
+- The widget updates automatically when app data refreshes and follows the system light/dark theme (content follows the selected app language).
 
-### Виджет рабочего стола
+### Language and reliability
 
-- Виджет **4×2** (можно менять размер по горизонтали и вертикали, минимальная высота — 110 dp): показывает до четырёх актуальных раздач, а если активных нет — ближайшие будущие. В шапке — регион и валюта (или «Обновляем данные…»), в подвале — время последнего обновления.
-- Кнопка **↻** запускает фоновое обновление (`WidgetRefreshWorker`) и обновляет данные виджета; кнопка **«Открыть»** и нажатие на строку открывают приложение.
-- Виджет автоматически обновляется при обновлении данных в приложении; цвета берутся из дневной или ночной палитры системы.
+- **Language**: choose **System**, **English**, or **Русский** in Settings. The selection is stored and applied to the interface, dates, prices, notifications, widget, and store requests. For system languages other than Russian, English is used.
+- **Covers** load over HTTPS and are cached in memory. Epic uses resized CDN covers (`resize=1&w=…`); Steam uses `header.jpg` 460×215 with a capsule fallback; GOG uses `coverHorizontal`/`coverVertical`; Prime and Humble use images from their responses.
+- **Refreshing data**: the header refresh button reloads everything. Returning to the app refreshes automatically when data is older than 5 minutes; a local snapshot is kept for the widget and offline display.
+- **Failure handling**: sections load in parallel and independently. If the network drops during a refresh, previously loaded data stays on screen with an error banner and a **Retry** button. If the network is unavailable on first launch, an error screen with **Retry** is shown. A failure in one store does not affect the others.
 
-### Русский интерфейс и устойчивость
+### Links, calendar, and in-app updates
 
-- Подписи, даты в формате «23 дек., 21:00», сообщения об ошибках и пустых разделах — на русском.
-- **Обложки** загружаются по HTTPS и кешируются в памяти; для Epic запрашиваются уменьшенные копии через CDN (`resize=1&w=…`), для Steam — `header.jpg` 460×215 с запасным вариантом-капсулой, для GOG — `coverHorizontal`/`coverVertical`, для Prime и Humble — изображения из ответов магазинов.
-- **Обновление данных**: кнопка «Обновить» в шапке. При возврате в приложение данные обновляются автоматически, если им больше 5 минут; снимок данных сохраняется локально для виджета и офлайн-показа.
-- **Устойчивость к сбоям**: разделы загружаются параллельно и независимо. Если при обновлении сеть пропала, ранее загруженные данные остаются на экране, а сверху списка появляется баннер «Не удалось обновить … Показаны ранее загруженные данные.» с кнопкой «Повторить». Если сеть недоступна при первом запуске — экран ошибки с кнопкой «Повторить». Ошибка одного магазина не затрагивает остальные.
+- **Epic Games, GOG, Prime Gaming, Humble Bundle** open the game or offer page in the browser (or the store app if it handles the link).
+- **Steam** first tries `steam://store/<appid>` in the official Steam Android app (`com.valvesoftware.android.steam.community`); if unavailable, it opens `https://store.steampowered.com/app/<appid>/` in the browser.
+- **Calendar** uses the system `ACTION_INSERT` dialog with title, start/end time, description, and link. Future giveaways add a start event; active giveaways and discounts with a known deadline add an ending reminder 30 minutes before the end (or starting now if less than 30 minutes remain).
+- **In-app updates** check `https://api.github.com/repos/SasayKudasay/nerfprice/releases/latest`, compare the version numerically, and download the APK over HTTPS into `filesDir/updates/`. Size and SHA-256 (taken from the release notes) are verified before installation through `FileProvider` and the system installer. The update banner and **What's new** dialog show version, file size, release notes, SHA-256, and a **View on GitHub** button. After installation, settings and data are preserved.
 
-### Открытие ссылок
+## Data sources
 
-- **Epic Games, GOG, Prime Gaming, Humble Bundle** — страница игры или предложения открывается в браузере (или в приложении магазина, если оно назначено обработчиком ссылок).
-- **Steam** — приложение сначала пытается открыть `steam://store/<appid>` в официальном клиенте Steam (`com.valvesoftware.android.steam.community`), а если клиент не установлен или не обработал ссылку — открывает `https://store.steampowered.com/app/<appid>/` в браузере.
-- Если подходящего приложения нет, внизу экрана появляется снекбар с просьбой установить браузер.
-- **Календарь** — системный диалог добавления события через `ACTION_INSERT` с названием, временем начала/окончания, описанием и ссылкой. Для будущих раздач событие ставится на момент старта; для текущих раздач и скидок с известным сроком кнопки **«Окончание в календарь»** / **«В календарь»** создают событие-напоминание за 30 минут до окончания (если до конца меньше 30 минут — начиная с текущего момента).
-
-### Обновление приложения
-
-- **Источник** — последний релиз GitHub: `https://api.github.com/repos/SasayKudasay/nerfprice/releases/latest`. Версия берётся из `tag_name` и сравнивается с установленной по числовым частям (`v1.4.0` → `1.4.0`), поэтому обновление показывается только для действительно более новой версии.
-- **Автопроверка** выполняется один раз при старте процесса; её ошибка не показывается и не мешает работе с раздачами. **Ручная проверка** — в настройках, раздел «Обновление приложения»: там видны установленная версия и сборка, статус, ошибка и кнопка «Проверить обновления» / «Повторить проверку».
-- **Плашка до обновления**: при наличии новой версии над переключателем магазинов появляется баннер «Появилось обновление» с версией, размером и кнопками «Что нового» и «Скачать». Во время загрузки на плашке и в диалоге видны прогресс-бар, счётчик байт/процентов и «Отмена»; при ошибке — причина и «Повторить»; после загрузки — «Установить» или «Разрешить».
-- **Диалог «Что нового»** открывается из плашки и из карточки в настройках: показывает версию, имя файла релиза (например, `NerfPrice.apk`), список изменений из описания релиза (секция «Что нового»; если её нет — остальной текст без разделов «Файл» и «Установка»), SHA-256 из описания релиза и кнопку «На GitHub».
-- **Загрузка и проверка**: APK скачивается с `browser_download_url` ассета `NerfPrice-<версия>.apk` (например, `NerfPrice-1.5.0.apk`; если такого нет — используется прежнее имя `NerfPrice.apk`; только HTTPS-хосты GitHub) во временный `filesDir/updates/NerfPrice-<версия>.apk.part`; после полной загрузки проверяются размер и SHA-256, и только затем файл переименовывается в `NerfPrice-<версия>.apk`. При несовпадении контрольной суммы или неполной загрузке файл удаляется и предлагается повторить. Если SHA-256 не указан в описании релиза, проверяется только размер, а в диалоге не пишется «SHA-256 проверен».
-- **Установка**: файл отдаётся системному установщику через `FileProvider` с authority `${applicationId}.updates` (`res/xml/update_paths.xml`, каталог `filesDir/updates/`). На Android 8+ приложение запрашивает разрешение `REQUEST_INSTALL_PACKAGES`: кнопка «Разрешить» открывает системный экран «Установка неизвестных приложений» для NerfPrice, после выдачи разрешения и возврата установщик открывается автоматически. Установка идёт поверх текущей версии с тем же ключом подписи, настройки и данные сохраняются.
-- После установки новой версии автопроверка видит, что установлена последняя версия, плашка исчезает, а старые загруженные APK удаляются из `filesDir/updates/`.
-
-## Источники данных
-
-| Раздел | Запрос |
+| Section | Request |
 | --- | --- |
-| Регион | `GET https://www.cloudflare.com/cdn-cgi/trace` → строка `loc=…` (например, `UZ`), кешируется на время работы процесса; fallback `US` |
-| Курсы валют | `GET https://open.er-api.com/v6/latest/USD` (база — USD), кеш в `SharedPreferences` 12 часов, при ошибке — последний сохранённый кеш |
-| Раздачи Epic | `https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=ru-RU&country=<регион>&allowCountries=<регион>` |
-| Скидки Epic | `POST https://store.epicgames.com/graphql` — `Catalog.searchStore` (`onSale: true`, `country: <регион>`, `locale: ru-RU`, `category: games/edition/base`, до 40 элементов → топ-30 по размеру скидки); срок окончания — из `promotions.promotionalOffers.promotionalOffers[].startDate/endDate`, если текущая акция активна и совпадает по проценту скидки |
-| Steam | `https://store.steampowered.com/search/results/?query=&infinite=1&cc=<регион>&l=russian&category1=998&specials=1` (+ `maxprice=free` для раздач); срок окончания — `GET https://store.steampowered.com/api/featuredcategories?cc=<регион>&l=russian` → `specials.items[].discount_expiration` (до 10 позиций, кеш 2 минуты, ошибка не ломает список) |
-| GOG | `GET https://catalog.gog.com/v1/catalog` (`countryCode=<регион>`, `locale=ru-RU`, `currencyCode=<валюта GOG>`, `productType=in:game`; скидки — `order=desc:discount`, `limit=48` → топ-30; бесплатные — `price=between:0,0`, до 60 кандидатов → до 20 игр) |
-| Prime Gaming | `GET https://luna.amazon.com/claims/home?g=s` (анонимные сессионные cookie и CSRF-токен) + `POST https://luna.amazon.com/graphql` — коллекции `FREE_GAMES` и `EXPIRING` |
-| Humble Bundle | `GET https://www.humblebundle.com/store/search?sort=discount&page=1&hmb_source=store` — разбор HTML-карточек витрины (Next.js), до 30 предложений |
-| Обновления приложения | `GET https://api.github.com/repos/SasayKudasay/nerfprice/releases/latest` (`Accept: application/vnd.github+json`, `User-Agent: NerfPrice-Android`); APK — `browser_download_url` ассета `NerfPrice-<версия>.apk` (запасной вариант — `NerfPrice.apk`); SHA-256 — из строки `SHA-256` описания релиза |
+| Region | `GET https://www.cloudflare.com/cdn-cgi/trace` → `loc=…` line (e.g. `UZ`), cached for the process; fallback `US` |
+| Exchange rates | `GET https://open.er-api.com/v6/latest/USD` (USD base), cached in `SharedPreferences` for 12 hours; stale cache used on failure |
+| Epic giveaways | `https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions?locale=<ru-RU/en-US>&country=<region>&allowCountries=<region>` |
+| Epic discounts | `POST https://store.epicgames.com/graphql` — `Catalog.searchStore` (`onSale: true`, `country`, `locale: <ru-RU/en-US>`, `category: games/edition/base`, up to 40 items → top 30 by discount); end date from `promotions.promotionalOffers` when the active offer matches the discount percentage |
+| Steam | `https://store.steampowered.com/search/results/?query=&infinite=1&cc=<region>&l=<russian/english>&category1=998&specials=1` (+ `maxprice=free` for freebies); deadlines from `GET https://store.steampowered.com/api/featuredcategories?cc=<region>&l=<russian/english>` → `specials.items[].discount_expiration` (up to 10 items, 2-minute cache, failures do not break the list) |
+| GOG | `GET https://catalog.gog.com/v1/catalog` (`countryCode`, `locale=<ru-RU/en-US>`, `currencyCode`, `productType=in:game`; discounts: `order=desc:discount`, `limit=48` → top 30; free: `price=between:0,0`, up to 60 candidates → up to 20 games) |
+| Prime Gaming | `GET https://luna.amazon.com/claims/home?g=s` (anonymous session cookies and CSRF token) + `POST https://luna.amazon.com/graphql` — `FREE_GAMES` and `EXPIRING` collections |
+| Humble Bundle | `GET https://www.humblebundle.com/store/search?sort=discount&page=1&hmb_source=store` — HTML storefront cards (Next.js), up to 30 offers |
+| App updates | `GET https://api.github.com/repos/SasayKudasay/nerfprice/releases/latest` (`Accept: application/vnd.github+json`, `User-Agent: NerfPrice-Android`); APK from `browser_download_url` (`NerfPrice.apk`), SHA-256 parsed from the release description |
 
-Логика парсинга Epic и Steam повторяет `~/egs-freebies/egs_freebies.py`, поэтому состав разделов, проценты и цены совпадают с десктопом. Срок окончания скидки известен только для части предложений: Epic сообщает его для акций с `promotionalOffers`, Steam — только для специальных предложений из `featuredcategories` (в поиске Steam срока нет); у GOG и Humble Bundle срок в используемых API отсутствует. Запросы повторяются один раз при ошибке; таймауты — подключение 15 с, чтение 25 с, общий 30 с (у определения региона — 4–5 с). Для скачивания обновления используется отдельный клиент без общего `callTimeout` (подключение 15 с, чтение 60 с), чтобы загрузка ~8 МБ не обрывалась по таймауту. Для сторонних магазинов используются только публично доступные страницы и API без авторизации и ключей.
+Requests are retried once on failure; timeouts are 15 s connect, 25 s read, 30 s total (4–5 s for region detection). The updater uses a separate client without a total call timeout (15 s connect, 60 s read) so an ~8 MB download is not cut off. Only publicly accessible storefront pages and APIs are used, without authorization or API keys.
 
-## Сборка
+## Build from source
 
-Нужны JDK 17, Android SDK с платформой `android-35` (и `build-tools` 35.0.0) и доступ в интернет для загрузки зависимостей Gradle:
+Requirements: JDK 17, Android SDK with platform `android-35` and `build-tools` 35.0.0, and internet access for Gradle dependencies.
 
 ```bash
 git clone https://github.com/SasayKudasay/nerfprice.git
@@ -168,24 +161,22 @@ cd nerfprice
 ./build.sh
 ```
 
-Скрипт запускает `assembleRelease` (через `./gradlew`, а при наличии локального тулчейна `~/opencode-android/.toolchain` — через него) и кладёт результат в корень проекта:
+`build.sh` runs `assembleRelease` (via `./gradlew`, or a local toolchain at `~/opencode-android/.toolchain` when present) and copies the result to the project root:
 
-- при наличии `keystore.properties` — подписанный `NerfPrice-<версия>.apk` (сейчас `NerfPrice-1.6.0.apk`);
-- без него — неподписанный `NerfPrice-<версия>-unsigned.apk` (`NerfPrice-1.6.0-unsigned.apk`), который можно подписать своим ключом через `apksigner`.
+- with `keystore.properties` — signed `NerfPrice-<version>.apk` (currently `NerfPrice-1.7.0.apk`);
+- without it — unsigned `NerfPrice-<version>-unsigned.apk` (`NerfPrice-1.7.0-unsigned.apk`), which you can sign with your own key using `apksigner`.
 
-Версия в имени файла берётся из `versionName` в `app/build.gradle.kts`.
+Override paths with `ANDROID_TOOLCHAIN`, `JAVA_HOME`, `ANDROID_HOME`, or `GRADLE_BIN`; `local.properties` with `sdk.dir` is created automatically. Without `build.sh`, run `./gradlew assembleRelease`.
 
-Пути можно переопределить переменными `ANDROID_TOOLCHAIN`, `JAVA_HOME`, `ANDROID_HOME`, `GRADLE_BIN`; `local.properties` с `sdk.dir` создаётся автоматически. Без `build.sh`: `./gradlew assembleRelease`.
+### Release signing
 
-### Release-подпись
+Release APKs are signed with a separate key that is not stored in the repository:
 
-Релизные APK подписаны отдельным ключом, который не хранится в репозитории:
+- Certificate: `CN=NerfPrice, OU=Personal, O=NerfPrice, L=Tashkent, ST=Tashkent, C=UZ` (RSA 4096, APK Signature Scheme v2, non-debuggable)
+- Certificate SHA-256: `919e88b9a3311aff38fa115e03ebf6824a11d5331148b17a78e165c637b34ce0`
+- `keystore.properties` and `keystore/` are listed in `.gitignore`; `signingConfigs.release` in `app/build.gradle.kts` is enabled only when `keystore.properties` exists.
 
-- сертификат: `CN=NerfPrice, OU=Personal, O=NerfPrice, L=Tashkent, ST=Tashkent, C=UZ` (RSA 4096, APK Signature Scheme v2, `non-debuggable`);
-- SHA-256 сертификата: `919e88b9a3311aff38fa115e03ebf6824a11d5331148b17a78e165c637b34ce0`;
-- `keystore.properties` (путь к keystore, пароли, alias) и папка `keystore/` добавлены в `.gitignore`; блок `signingConfigs.release` в `app/build.gradle.kts` подключается только при наличии `keystore.properties`.
-
-Для собственных сборок создайте свой keystore (`keytool -genkeypair ...`), положите его вне репозитория и укажите в `keystore.properties`:
+For your own builds, create a keystore (`keytool -genkeypair ...`), keep it outside the repository, and point `keystore.properties` to it:
 
 ```properties
 storeFile=keystore/your-release.jks
@@ -194,95 +185,47 @@ keyAlias=...
 keyPassword=...
 ```
 
-Только с тем же ключом новые APK установятся обновлением поверх текущей версии.
+Only APKs signed with the same key can update an installed copy.
 
-### Структура
+### Project layout
 
 ```
 app/src/main/java/dev/ars/egsfreebies/
-├── MainActivity.kt              # Activity, edge-to-edge, тема, ViewModel
-├── data/
-│   ├── StoreRegion.kt           # регион: авто по IP (Cloudflare trace) или вручную, 30 стран, валюты магазинов
-│   ├── Currencies.kt            # 27 валют, символы, разрядность, определение валюты по символу цены
-│   ├── Prices.kt                # курсы open.er-api.com, кеш 12 ч, пересчёт и форматирование цен с «≈»
-│   ├── EpicStore.kt             # API раздач и GraphQL-скидок Epic, парсинг и форматирование цен
-│   ├── SteamStore.kt            # поиск Steam и разбор HTML-строк результатов
-│   ├── GogStore.kt              # публичный каталог catalog.gog.com: скидки и бесплатные игры
-│   ├── PrimeStore.kt            # витрина Prime Gaming (Luna GraphQL): бесплатные игры и будущие
-│   ├── HumbleStore.kt           # разбор HTML витрины скидок Humble Bundle
-│   ├── StoresRepository.kt      # параллельная загрузка разделов всех магазинов, ошибки по разделам
-│   ├── SettingsStore.kt         # SharedPreferences: регион, валюта, уведомления, интервалы, тихие часы, тема, иконка
-│   ├── DataCache.kt             # локальный снимок данных для виджета и офлайн-показа
-│   ├── Models.kt, Dates.kt, Json.kt, Http.kt
-├── notifications/
-│   ├── Deadlines.kt             # модель срока раздачи/скидки, этапы 24 ч и 2 ч, ключи и текст напоминаний
-│   ├── NotificationScheduler.kt # периодическая проверка 1/3/6 ч, «Проверить сейчас», напоминания 24 ч/2 ч и тихие часы
-│   ├── NotificationsWorker.kt   # сравнение с базовой линией, уведомления о новых позициях и напоминания об окончании
-│   └── Notifier.kt              # каналы «Бесплатные раздачи» / «Скидки» / «Окончание раздач» / «Окончание скидок»
-├── widget/
-│   ├── FreebiesWidgetProvider.kt # виджет 4×2: до 4 раздач, обновление, открытие приложения
-│   └── WidgetRefreshWorker.kt    # фоновая загрузка данных по кнопке обновления виджета
-├── update/
-│   ├── AppRelease.kt            # AppRelease, AppVersion, UpdateUiState, DownloadedApk
-│   ├── UpdateRepository.kt      # GitHub Releases API, парсинг SHA-256, загрузка и проверка APK
-│   ├── UpdateInstaller.kt       # filesDir/updates, FileProvider, системный установщик и разрешение
-│   └── ReleaseNotes.kt          # разбор Markdown-описания релиза в блоки «Что нового»
-├── ui/
-│   ├── EgsFreebiesScreen.kt     # шапка, плашка обновления, магазины, вкладки, поиск/фильтр/сортировка, календарь, баннеры
-│   ├── SettingsScreen.kt        # регион, валюта, уведомления, магазины, интервал, тихие часы, тема, иконка, компактный режим, обновление приложения
-│   ├── UpdateUi.kt              # плашка «Появилось обновление», диалог «Что нового», карточка обновлений в настройках
-│   ├── Cards.kt                 # карточки раздач и скидок (обычная и компактная)
-│   ├── StateViews.kt            # загрузка, пустые состояния, ошибки, баннер, прогресс
-│   ├── EgsViewModel.kt          # состояние UI, обновление данных, проверка/загрузка обновлений, кеш, синхронизация задач и виджета
-│   ├── Theme.kt                 # светлая и тёмная палитры Material 3, выбор темы
-│   ├── ImageLoader.kt           # загрузка и кеш обложек
-│   ├── LinkOpener.kt            # открытие ссылок магазинов (Steam — через клиент, остальные — браузер)
-│   ├── CalendarAdder.kt         # календарь через ACTION_INSERT: старт будущей раздачи и напоминание об окончании
-│   └── LauncherIconManager.kt   # переключение вариантов иконки через activity-alias
-└── res/                         # иконки, виджет (layout/xml/drawable), xml/update_paths.xml, строки, темы, цвета
+├── MainActivity.kt              # Activity, edge-to-edge, theme, ViewModel
+├── NerfPriceApp.kt, Loc.kt      # Application context, localized strings/plurals, selected language helpers
+├── data/                        # Stores (Epic, Steam, GOG, Prime, Humble), regions, currencies, prices, dates, settings, cache
+├── notifications/               # Deadlines (24 h / 2 h), scheduler, worker, notification channels
+├── widget/                      # 4×2 home-screen widget and refresh worker
+├── update/                      # GitHub Releases API, release-notes parser, downloader, installer
+└── ui/                          # Compose screens, cards, settings, theme, images, link opener, calendar, launcher icons
+app/src/main/res/
+├── values/strings.xml           # English (default) strings and plurals
+├── values-ru/strings.xml        # Russian strings and plurals
+├── xml/locales_config.xml       # Per-app language declaration (en, ru)
+└── layout/, drawable/, xml/     # Widget, icons, update paths, themes
 ```
 
-В `AndroidManifest.xml` для обновлений добавлены разрешение `android.permission.REQUEST_INSTALL_PACKAGES` и неэкспортируемый `androidx.core.content.FileProvider` с authority `${applicationId}.updates` и путём `files-path updates/`.
+`AndroidManifest.xml` declares `android.permission.REQUEST_INSTALL_PACKAGES` for updates and a non-exported `androidx.core.content.FileProvider` with authority `${applicationId}.updates` and path `files-path updates/`.
 
-В корне проекта также лежат `preview/` с превью иконок и `preview/verification/` со скриншотами проверки. Локальные `keystore/`, `keystore.properties` и собранные `NerfPrice*.apk` в репозиторий не входят (см. `.gitignore`).
+The `preview/` folder contains UI screenshots, the widget preview, and icon previews. Local `keystore/`, `keystore.properties`, and built `NerfPrice*.apk` files are ignored by git.
 
-## Проверка
+## Limitations
 
-Release-сборка 1.5.0 проверена 24 декабря 2026 года в эмуляторе Android 15 (API 35, 720×1280, 280 dpi, AVD `egs_small`); возможности версий 1.4.0 и ниже проверялись 23 декабря 2026 года (1080×2400, 420 dpi):
+- **Steam freebies** may be empty when Steam is not currently returning 100%-off games in search; this depends on the store.
+- **Prime Gaming** games require an Amazon Prime subscription; the app shows the public storefront without signing in and does not claim games into your library.
+- **GOG Free** lists permanently free catalog games, not time-limited giveaways; the list can change as the catalog updates.
+- **Humble Bundle** prices are usually in USD and do not depend on the manual region; the selected currency is applied by conversion (with `≈`).
+- **Currency rates** come from `open.er-api.com` and are cached for 12 hours; without a rate, prices stay in store currencies with a header warning.
+- **Background checks** use WorkManager at the selected interval (1/3/6 h) when online; Android may defer them to save battery. Deadline reminders exist for time-limited Epic Games and Prime Gaming giveaways and Epic Games / Steam discounts where the store reports an end date; other offers and GOG/Humble Bundle have no deadline in the APIs used. Countdown text refreshes on screen redraw, not on a one-second tick.
+- **Widget** shows up to 4 giveaways; if it is shorter than 2 cells, some rows may be clipped. Before the first data load it asks you to open the app.
+- **Third-party public APIs** (GOG, Prime Gaming, Humble Bundle) can change their format without notice; an error in one store is shown only in that store's section and does not affect the others.
+- **In-app updates** require internet and a published GitHub release with an asset named `NerfPrice-<version>.apk` or `NerfPrice.apk` (current releases publish `NerfPrice.apk`). Installation goes through the system installer with user confirmation and requires allowing installs from this source. SHA-256 is verified when present in the release description; otherwise only the file size is checked. Anonymous GitHub API limits are 60 requests per hour per IP.
+- **Play Protect** may show the standard warning for APKs distributed outside Google Play, even for signed release builds.
 
-- **Сборка и подпись 1.5.0**: `./build.sh` собирает `NerfPrice-1.5.0.apk` (8 328 694 байта, SHA-256 `a9ffad391affdd6a1906df86767a9705b14e7312c8bd010b79eeb9594a9c7a0b`) без предупреждений компиляции; `apksigner verify` подтверждает APK Signature Scheme v2, сертификат `CN=NerfPrice, OU=Personal, O=NerfPrice, L=Tashkent, ST=Tashkent, C=UZ`, SHA-256 `919e88b9a3311aff38fa115e03ebf6824a11d5331148b17a78e165c637b34ce0`, RSA 4096; `aapt2 dump badging` — `dev.ars.egsfreebies`, `versionCode 6`, `versionName 1.5.0`, `minSdk 26`, `targetSdk 35`, метка `NerfPrice`; в манифесте APK присутствуют оба `activity-alias` иконки, receiver виджета, `REQUEST_INSTALL_PACKAGES` и `FileProvider` `${applicationId}.updates`.
-- **Магазины и сроки на живых данных (регион авто `UZ`, валюта магазинов)**: Epic — «Сейчас» 1 (Fortune Seller, «До 24 дек., 21:00 · 9 ч 24 мин.», кнопка «Окончание в календарь»), «Скоро» 1, «Календарь» 1, «Скидки» 30, из них 16 с известным сроком («До 29 дек., 21:00 · осталось 5 дней 9 ч», кнопка «В календарь»); Steam — «Раздачи» 0, «Скидки» 30, после сортировки «По сроку» первыми идут специальные предложения со сроком (Baldur's Gate 3 — «До 4 янв. 2027, 23:00 · осталось 11 дней 11 ч»), остальные — без срока; GOG — «Бесплатно» 11, «Скидки» 30 (сроков нет, фильтр/сортировка по сроку и кнопки календаря скрыты, в подзаголовке пояснение); Prime Gaming — «Сейчас» 7–9 (например, Arcadia Fallen — «До 28 дек., 23:00 · осталось 4 дня 11 ч» и «Окончание в календарь»); Humble Bundle — «Скидки» 30 (без сроков, в подзаголовке пояснение).
-- **Фильтр, сортировка и отображение сроков**: «По сроку» ставит предложения с ближайшим сроком в начало; после перевода часов эмулятора на 29 дек. 19:30 фильтр «Скоро закончатся» оставил только скидки Epic с окончанием в 21:00, срок подсветился красным; текст с неразрывными пробелами переносится целиком («До 29 дек., 21:00 ·» / «осталось 5 дней 9 ч»); пустой результат показывает «Попробуйте изменить запрос или сбросить фильтры.»; в компактном режиме срок и кнопка календаря (иконка) видны на карточках скидок и раздач.
-- **Поиск, фильтр, сортировка (1.4.0)**: запрос «Layers» оставляет Layers of Fear 2 и Layers of Fear: Masterpiece Edition; «От 50%» включается и выключается; сортировки «По цене» (Bolmn $0.04 → P.A.N.D.A.) и «По названию» (1001 Jigsaw. Home Sweet Home) меняют порядок карточек.
-- **Регион и валюта**: ручной регион «Россия» + валюта RUB — Epic и Steam показывают родные рубли без «≈» (`3 ₽`, `30 ₽`; `110 руб`, `1100 руб`), GOG и Humble пересчитаны с «≈» (`≈ 15,71 ₽`, `≈ 413,34 ₽`, `≈ 4 133,37 ₽`); регион «Россия» + JPY — цены без дробной части (`≈ 808 ¥`, `≈ 8 082 ¥`); возврат на «Авто (по IP)» и «Авто (валюта магазинов)» возвращает «Узбекистан · валюта магазинов» и цены `$…` без «≈».
-- **Внешний вид**: тёмная и светлая темы, компактный список (карточка Dungeon Clawler сжимается с 294×394 до 152×205 px), переключение иконки «Графит» ↔ «Акцентная стрелка» — `dumpsys package` подтверждает перестановку `enabledComponents`/`disabledComponents` (`MainActivityAccent` / `MainActivityGraphite`), `resolve-activity` возвращает активный alias, приложение запускается из обоих вариантов.
-- **Напоминания об окончании (1.5.0)**: на Android 15 разрешение выдано; при включении «Бесплатные раздачи» в 11:40 для Fortune Seller (окончание в 21:00) сразу пришло суточное напоминание «Раздача скоро закончится» (канал «Окончание раздач», id 1003: «Fortune Seller (Epic) — до 24 дек., 21:00 · 9 ч 19 мин.»), а следующее напоминание запланировалось на 19:00 (`scheduled_reminder_at`) — за 2 часа до конца. После перевода часов эмулятора на 19:30 и нажатия «Проверить сейчас» пришло 2-часовое напоминание с остатком «1 ч 29 мин.», в `reminded_endings` отметились ключи `2h` и `24h`, следующее напоминание перепланировалось на ближайший другой срок. После включения «Скидки» и перевода часов на 29 дек. 03:00 «Проверить сейчас» прислало суточное уведомление «Скидки скоро закончатся» (канал «Окончание скидок», id 1004): в развёрнутом тексте 5 строк вида «Layers of Fear 2 (Epic) — −90%, $0.99, до 29 дек., 21:00 · 17 ч 59 мин.», «…и ещё 11» и подвал «Успейте купить до окончания скидки.», ключи `24h` сохранились для 16 сделок Epic. На 29 дек. 19:30 то же действие прислало 2-часовое уведомление с остатком «1 ч 29 мин.» и ключами `2h` + `24h`. Логика уведомлений о новых позициях, тихих часов, переключателей магазинов и снятия задач проверена в 1.4.0 и не менялась; для раздач старые ключи 1.4.0 учитываются, чтобы не прислать повторное напоминание после обновления.
-- **Календарь**: кнопка «В календарь» у скидки Steam (Baldur's Gate 3) и «Окончание в календарь» у раздачи Prime Gaming отправляют `Intent.ACTION_INSERT` на `content://com.android.calendar/events` с названием, временем напоминания за 30 минут до окончания (или с текущего момента), описанием и ссылкой; в журнале — старт `com.android.calendar/.EditEventActivity` (на AVD установлен нерабочий stub-календарь, падающий с `ClassNotFoundException`, поэтому проверен сам сформированный интент). Добавление старта будущей раздачи проверено в 1.4.0.
-- **Виджет**: добавлен на домашний экран AOSP Launcher3 (4×2, id=4, провайдер `dev.ars.egsfreebies/.widget.FreebiesWidgetProvider`); отображает 4 строки (Dungeon Clawler, CLeM, Werewolf: The Apocalypse - Earthblood, Arcadia Fallen) и подвал «Обновлено …» с кнопкой «Открыть» без обрезки; кнопка ↻ запускает `WidgetRefreshWorker`, через ~12 с подпись меняется с «Обновляем данные…» на «Узбекистан · валюта магазинов» и новое время обновления; «Открыть» открывает `MainActivity`; в тёмной системной теме виджет использует ночную палитру.
-- **Обновления приложения** (сценарий проверен временной сборкой `1.2.9`, `versionCode 3`, собранной из того же кода): при запуске найдена последняя версия GitHub `v1.3.0` и показана плашка «Появилось обновление» с `NerfPrice 1.3.0` (7,9 МБ) и кнопками «Что нового» / «Скачать»; диалог «Что нового» показал список изменений из описания релиза, размер и SHA-256; загрузка шла с прогрессом (`648 КБ из 7,9 МБ · 8%`), «Отмена» вернула плашку к исходному состоянию с кнопкой «Скачать»; повторная загрузка завершилась статусом «Файл скачан, SHA-256 проверен»; кнопка «Разрешить» открыла системный экран «Install unknown apps» для NerfPrice, после включения «Allow from this source» и возврата автоматически открылся системный установщик «Do you want to update this app?»; после UPDATE установилась версия 1.3.0 (`dumpsys package`: `versionCode 4`, `versionName 1.3.0`) поверх 1.2.9 с сохранением данных, а плашка исчезла. В сборке 1.4.0 раздел «Обновление приложения» показывает `1.4.0 (сборка 5)` и «Установлена последняя версия», плашка не появляется; при включённом авиарежиме ручная проверка выводит «Не удалось проверить обновления: Нет подключения к интернету.» с кнопкой «Повторить проверку», а после отключения авиарежима повтор возвращает «Установлена последняя версия». В сборке 1.5.0 раздел показывает `1.5.0 (сборка 6)` и «Установлена последняя версия» (публичный релиз GitHub на момент проверки — `v1.4.0`), плашка не появляется.
-- **Обновление данных без сети и холодный запуск без сети** (проверено в 1.2.0, логика сохранена): старые данные остаются, показывается баннер ошибки; холодный запуск без сети показывает экран ошибки; после возвращения сети «Повторить» загружает данные.
+## License
 
-Предыдущая версия 1.2.0 проверялась 22 декабря 2026 года на эмуляторе Android 15 (API 35, 720×1280): автоопределение региона `UZ`, совпадение цен с десктопным бэкендом, открытие ссылок Epic в браузере, fallback Steam в браузер при отсутствии клиента, снекбар при отсутствии браузера, загрузка иконки в лаунчере.
+Source code is released under the [MIT](LICENSE) license.
 
-## Ограничения
+## Disclaimer
 
-- Heroic Games Launcher не поддерживается — на Android его нет.
-- Вкладка «Раздачи» Steam пуста, если Steam прямо сейчас не отдаёт бесплатные игры в поиске (это зависит от магазина, а не от приложения).
-- **Prime Gaming**: бесплатные игры доступны только с подпиской Amazon Prime; приложение показывает публичную витрину без входа в аккаунт и не добавляет игры в библиотеку.
-- **GOG «Бесплатно»**: это постоянно бесплатные игры каталога GOG, а не временные раздачи; список может меняться при обновлении каталога.
-- **Humble Bundle**: цены витрины обычно указаны в USD и не зависят от ручного выбора региона; выбранная валюта применяется к ним пересчётом по курсу (с «≈»).
-- **Курсы валют** загружаются с `open.er-api.com` и кешируются на 12 часов; при отсутствии курса цены остаются в валютах магазинов с предупреждением в шапке.
-- **Фоновая проверка** выполняется через WorkManager с выбранным интервалом (1/3/6 ч) при наличии интернета; Android может откладывать задачи для экономии заряда. Напоминания об окончании доступны для временных раздач Epic Games и Prime Gaming и для скидок Epic Games и Steam, где магазин сообщает срок; для остальных скидок, а также для GOG и Humble Bundle срок в используемых API отсутствует. Таймер на карточках обновляется при перерисовке экрана, а не по секундному тику.
-- **Виджет** показывает до 4 раздач; при уменьшении высоты меньше 2 ячеек часть строк может обрезаться. Если данных ещё нет, виджет попросит открыть приложение.
-- **Публичные API сторонних магазинов** (GOG, Prime Gaming, Humble Bundle) могут менять формат без предупреждения; ошибка одного магазина показывается только в его разделе и не затрагивает остальные.
-- **Обновления приложения** требуют интернета и опубликованного GitHub-релиза с ассетом `NerfPrice-<версия>.apk` (поддерживается и прежнее имя `NerfPrice.apk`). Установка идёт только через системный установщик с подтверждением пользователя; для неё нужно разрешить установку из этого источника. SHA-256 проверяется, если он указан в описании релиза; без него проверяется только размер файла. Анонимный GitHub API ограничивает частоту запросов (60 в час на IP) — при превышении показывается сообщение «GitHub ограничил частоту проверок. Попробуйте позже.».
-- APK распространяется вне Google Play, поэтому Play Protect может показывать стандартное предупреждение об установке приложения из неизвестного источника — даже у release-сборки. Это не связано с отладочной сборкой или отладочной подписью.
-- При переходе с самой первой debug-версии «Бесплатные игры» требуется один раз удалить приложение из-за смены ключа подписи; настройки уведомлений при этом сбрасываются.
-
-## Лицензия
-
-Код распространяется по лицензии [MIT](LICENSE).
-
-## Отказ от ответственности
-
-NerfPrice — неофициальный клиент и не связан с Epic Games, Inc., Valve Corporation, CD PROJEKT S.A. (GOG), Amazon.com, Inc. (Prime Gaming) и Humble Bundle, Inc. Epic Games, Epic Games Store, Steam, GOG, Prime Gaming, Humble Bundle и связанные с ними названия и логотипы являются товарными знаками соответствующих правообладателей. Приложение использует публично доступные страницы и API магазинов; цены, скидки и наличие игр могут меняться, а актуальность данных не гарантируется.
+NerfPrice is an unofficial client and is not affiliated with Epic Games, Inc., Valve Corporation, CD PROJEKT S.A. (GOG), Amazon.com, Inc. (Prime Gaming), or Humble Bundle, Inc. Epic Games, Epic Games Store, Steam, GOG, Prime Gaming, Humble Bundle, and related names and logos are trademarks of their respective owners. The app uses publicly available storefront pages and APIs; prices, discounts, and game availability may change at any time, and data accuracy is not guaranteed.

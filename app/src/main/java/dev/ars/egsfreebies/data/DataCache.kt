@@ -1,6 +1,8 @@
 package dev.ars.egsfreebies.data
 
 import android.content.Context
+import dev.ars.egsfreebies.Loc
+import dev.ars.egsfreebies.R
 import dev.ars.egsfreebies.widget.FreebiesWidgetProvider
 import org.json.JSONArray
 import org.json.JSONObject
@@ -36,23 +38,23 @@ object DataCache {
         val now = Instant.now()
         val current = ArrayList<CachedWidgetItem>()
         snapshot.current.forEach { item ->
-            current.add(CachedWidgetItem(item.store, item.title, "до ${item.endText}"))
+            current.add(CachedWidgetItem(item.store, item.title, Loc.s(R.string.widget_detail_until, item.endText)))
         }
         snapshot.primeCurrent.forEach { item ->
-            current.add(CachedWidgetItem(item.store, item.title, "до ${item.endText}"))
+            current.add(CachedWidgetItem(item.store, item.title, Loc.s(R.string.widget_detail_until, item.endText)))
         }
         snapshot.steamFree.take(4).forEach { item ->
-            current.add(CachedWidgetItem(item.store, item.title, "бесплатно"))
+            current.add(CachedWidgetItem(item.store, item.title, Loc.s(R.string.widget_detail_free)))
         }
         snapshot.gogFree.take(4).forEach { item ->
-            current.add(CachedWidgetItem(item.store, item.title, "бесплатно"))
+            current.add(CachedWidgetItem(item.store, item.title, Loc.s(R.string.widget_detail_free)))
         }
         val upcoming = ArrayList<CachedWidgetItem>()
         snapshot.upcoming.forEach { item ->
-            upcoming.add(CachedWidgetItem(item.store, item.title, "с ${item.startText}"))
+            upcoming.add(CachedWidgetItem(item.store, item.title, Loc.s(R.string.widget_detail_from, item.startText)))
         }
         snapshot.primeUpcoming.forEach { item ->
-            upcoming.add(CachedWidgetItem(item.store, item.title, "с ${item.startText}"))
+            upcoming.add(CachedWidgetItem(item.store, item.title, Loc.s(R.string.widget_detail_from, item.startText)))
         }
 
         val json = JSONObject().apply {
@@ -60,7 +62,7 @@ object DataCache {
             put("upcoming", JSONArray().apply { upcoming.take(MAX_UPCOMING).forEach { put(itemJson(it)) } })
             put("updatedText", Dates.format(now, now))
             val currencyLabel = currencyOverride?.uppercase(Locale.ROOT)?.takeIf { it.isNotBlank() }
-                ?: "валюта магазинов"
+                ?: Loc.s(R.string.widget_currency_stores)
             put("regionLabel", "${region.name} · $currencyLabel")
             put("savedAt", System.currentTimeMillis())
         }

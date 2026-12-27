@@ -1,10 +1,479 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- App and widget -->
     <string name="app_name">NerfPrice</string>
     <string name="app_name_full">NerfPrice</string>
-    <string name="widget_name">Бесплатные раздачи и скидки</string>
-    <string name="widget_description">Ближайшие бесплатные раздачи Epic Games, Steam, GOG и Prime Gaming</string>
+    <string name="widget_name">Free giveaways and discounts</string>
+    <string name="widget_description">Upcoming free giveaways from Epic Games, Steam, GOG and Prime Gaming</string>
     <string name="widget_refresh_symbol">↻</string>
-    <string name="widget_open">Открыть</string>
-    <string name="widget_empty_current">Сейчас нет активных раздач</string>
+    <string name="widget_open">Open</string>
+    <string name="widget_empty_current">No active giveaways right now</string>
+    <string name="widget_title_upcoming">NerfPrice · Free soon</string>
+    <string name="widget_title_current">NerfPrice · Free now</string>
+    <string name="widget_refreshing">Refreshing data…</string>
+    <string name="widget_open_app_hint">Open the app to load data</string>
+    <string name="widget_subtitle_fallback">Store giveaways and discounts</string>
+    <string name="widget_empty_upcoming">No upcoming giveaways yet</string>
+    <string name="widget_updated">Updated %1$s</string>
+    <string name="widget_detail_until">until %1$s</string>
+    <string name="widget_detail_from">from %1$s</string>
+    <string name="widget_detail_free">free</string>
+    <string name="widget_currency_stores">store currency</string>
+
+    <!-- Common labels -->
+    <string name="label_now">Now</string>
+    <string name="label_soon">Soon</string>
+    <string name="label_calendar">Calendar</string>
+    <string name="label_discounts">Discounts</string>
+    <string name="label_giveaways">Giveaways</string>
+    <string name="label_free">Free</string>
+    <string name="common_refresh">Refresh</string>
+    <string name="common_retry">Retry</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_close">Close</string>
+    <string name="common_open">Open</string>
+    <string name="common_settings">Settings</string>
+    <string name="common_loading_giveaways">Loading giveaways and discounts…</string>
+    <string name="common_updated">Updated %1$s</string>
+    <string name="common_cover_description">Cover: %1$s</string>
+
+    <!-- Store actions -->
+    <string name="store_action_epic">Open in Epic</string>
+    <string name="store_action_steam">Open in Steam</string>
+    <string name="store_action_gog">Open in GOG</string>
+    <string name="store_action_prime">Open in Prime</string>
+    <string name="store_action_humble">Open in Humble</string>
+
+    <!-- Appearance -->
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="icon_variant_graphite">Graphite</string>
+    <string name="icon_variant_accent">Accent arrow</string>
+
+    <!-- Regions -->
+    <string name="region_auto_ip_name">Auto (by IP): %1$s</string>
+    <string name="region_auto_detect">Detect automatically</string>
+    <string name="region_auto_ip">Auto (by IP)</string>
+    <string name="region_auto_detecting">Detecting automatically…</string>
+    <string name="region_selected_manual">%1$s · selected manually</string>
+    <string name="region_auto_subtitle">Auto by IP: %1$s. Tap to change region</string>
+    <string name="region_subtitle_country">Country used for prices on Epic Games, Steam and GOG</string>
+    <string name="region_title">Region</string>
+    <string name="region_us">United States</string>
+    <string name="region_uz">Uzbekistan</string>
+    <string name="region_kz">Kazakhstan</string>
+    <string name="region_ru">Russia</string>
+    <string name="region_ua">Ukraine</string>
+    <string name="region_tr">Turkey</string>
+    <string name="region_in">India</string>
+    <string name="region_de">Germany</string>
+    <string name="region_fr">France</string>
+    <string name="region_es">Spain</string>
+    <string name="region_it">Italy</string>
+    <string name="region_gb">United Kingdom</string>
+    <string name="region_pl">Poland</string>
+    <string name="region_cz">Czechia</string>
+    <string name="region_ch">Switzerland</string>
+    <string name="region_no">Norway</string>
+    <string name="region_se">Sweden</string>
+    <string name="region_dk">Denmark</string>
+    <string name="region_hu">Hungary</string>
+    <string name="region_ro">Romania</string>
+    <string name="region_br">Brazil</string>
+    <string name="region_mx">Mexico</string>
+    <string name="region_ca">Canada</string>
+    <string name="region_au">Australia</string>
+    <string name="region_nz">New Zealand</string>
+    <string name="region_jp">Japan</string>
+    <string name="region_kr">South Korea</string>
+    <string name="region_cn">China</string>
+    <string name="region_sg">Singapore</string>
+    <string name="region_hk">Hong Kong</string>
+
+    <!-- Currencies -->
+    <string name="currency_usd">US dollar</string>
+    <string name="currency_eur">Euro</string>
+    <string name="currency_gbp">British pound</string>
+    <string name="currency_rub">Russian ruble</string>
+    <string name="currency_uah">Ukrainian hryvnia</string>
+    <string name="currency_kzt">Kazakhstani tenge</string>
+    <string name="currency_uzs">Uzbek sum</string>
+    <string name="currency_try">Turkish lira</string>
+    <string name="currency_pln">Polish zloty</string>
+    <string name="currency_czk">Czech koruna</string>
+    <string name="currency_chf">Swiss franc</string>
+    <string name="currency_nok">Norwegian krone</string>
+    <string name="currency_sek">Swedish krona</string>
+    <string name="currency_dkk">Danish krone</string>
+    <string name="currency_huf">Hungarian forint</string>
+    <string name="currency_ron">Romanian leu</string>
+    <string name="currency_brl">Brazilian real</string>
+    <string name="currency_mxn">Mexican peso</string>
+    <string name="currency_cad">Canadian dollar</string>
+    <string name="currency_aud">Australian dollar</string>
+    <string name="currency_nzd">New Zealand dollar</string>
+    <string name="currency_jpy">Japanese yen</string>
+    <string name="currency_krw">South Korean won</string>
+    <string name="currency_cny">Chinese yuan</string>
+    <string name="currency_inr">Indian rupee</string>
+    <string name="currency_sgd">Singapore dollar</string>
+    <string name="currency_hkd">Hong Kong dollar</string>
+    <string name="currency_symbol_uzs">so\'m</string>
+
+    <!-- Dates -->
+    <string-array name="dates_months_short">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>May</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Oct</item>
+        <item>Nov</item>
+        <item>Dec</item>
+    </string-array>
+    <string-array name="dates_months_long">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <string name="dates_format_no_year">%2$s %1$d, %3$02d:%4$02d</string>
+    <string name="dates_format_with_year">%2$s %1$d, %3$d, %4$02d:%5$02d</string>
+    <plurals name="dates_remaining_days">
+        <item quantity="one">%1$d day left</item>
+        <item quantity="other">%1$d days left</item>
+    </plurals>
+    <plurals name="dates_remaining_days_hours">
+        <item quantity="one">%1$d day %2$d h left</item>
+        <item quantity="other">%1$d days %2$d h left</item>
+    </plurals>
+    <string name="dates_less_than_minute">less than a minute left</string>
+    <string name="dates_minutes_remaining">%1$d min left</string>
+    <string name="dates_hours_remaining">%1$d h left</string>
+    <string name="dates_hours_minutes_remaining">%1$d h %2$d min left</string>
+    <string name="dates_until_with_remaining">Until %1$s · %2$s</string>
+    <string name="dates_until">Until %1$s</string>
+    <string name="dates_calendar_header">%2$s %1$d, %3$d</string>
+    <string name="card_freebie_period">From %1$s to %2$s</string>
+    <string name="deadline_suffix_with_remaining">until %1$s · %2$s</string>
+    <string name="deadline_suffix">until %1$s</string>
+    <string name="deadline_free">free</string>
+
+    <!-- State and error views -->
+    <string name="loading_subtitle">This usually takes a couple of seconds</string>
+    <string name="state_load_error_title">Failed to load data</string>
+    <string name="state_refresh_error_title">Failed to refresh</string>
+    <string name="state_refresh_error_body">%1$s Previously loaded data is shown.</string>
+
+    <!-- Main screen -->
+    <string name="snackbar_open_link_error">Could not open the link. Make sure a browser is installed.</string>
+    <string name="snackbar_open_store_error">Could not open %1$s. Make sure a browser is installed.</string>
+    <string name="snackbar_open_calendar_error">Could not open the calendar. Make sure a calendar app is installed.</string>
+    <string name="store_subtitle_fallback">Giveaways and discounts from five stores</string>
+
+    <!-- Section copy -->
+    <string name="section_epic_current_title">Free now</string>
+    <string name="section_epic_current_subtitle">Add these games to your library while the giveaway is live.</string>
+    <string name="section_epic_current_empty_title">No free Epic games right now</string>
+    <string name="section_epic_current_empty_body">Check the Soon, Calendar or Discounts tabs — there may be something interesting there.</string>
+    <string name="section_epic_upcoming_title">Free soon</string>
+    <string name="section_epic_upcoming_subtitle">Games that will become free on Epic Games Store. You can add the giveaway start to your calendar.</string>
+    <string name="section_epic_upcoming_empty_title">No upcoming Epic giveaways announced yet</string>
+    <string name="section_epic_upcoming_empty_body">Epic usually announces the next game closer to the end of the current giveaway.</string>
+    <string name="section_epic_discounts_title">Best Epic deals</string>
+    <string name="section_epic_discounts_subtitle">Top 30 Epic Games Store offers · prices for the selected region · end date shown when available</string>
+    <string name="section_epic_discounts_empty_title">No Epic discounts right now</string>
+    <string name="section_discounts_empty_body">Try refreshing later — new discounts may have appeared.</string>
+    <string name="section_steam_free_title">Free on Steam</string>
+    <string name="section_steam_free_subtitle">Games you can get for free right now.</string>
+    <string name="section_steam_free_empty_title">No free Steam giveaways right now</string>
+    <string name="section_steam_free_empty_body">Check back later — free games may appear.</string>
+    <string name="section_steam_discounts_title">Best Steam deals</string>
+    <string name="section_steam_discounts_subtitle">Top 30 Steam offers · prices for the selected region · end date shown for featured deals</string>
+    <string name="section_steam_discounts_empty_title">No Steam discounts right now</string>
+    <string name="section_gog_free_title">Free GOG games</string>
+    <string name="section_gog_free_subtitle">Games from the GOG catalog that are free to claim. These are permanently free games, not limited-time giveaways.</string>
+    <string name="section_gog_free_empty_title">No free games found in the GOG catalog</string>
+    <string name="section_gog_free_empty_body">Try refreshing later or choose a different region in settings.</string>
+    <string name="section_gog_discounts_title">Best GOG deals</string>
+    <string name="section_gog_discounts_subtitle">Top 30 GOG offers · prices for the selected region · GOG does not provide deal end dates</string>
+    <string name="section_gog_discounts_empty_title">No GOG discounts right now</string>
+    <string name="section_prime_current_title">Free with Prime</string>
+    <string name="section_prime_current_subtitle">Games you can claim for free with an Amazon Prime subscription. They are unavailable without one.</string>
+    <string name="section_prime_current_empty_title">No free Prime Gaming games right now</string>
+    <string name="section_prime_current_empty_body">Check the Soon tab or refresh later.</string>
+    <string name="section_prime_upcoming_title">Free soon with Prime</string>
+    <string name="section_prime_upcoming_subtitle">Games that will become available to Prime Gaming subscribers. You can add the start to your calendar.</string>
+    <string name="section_prime_upcoming_empty_title">No upcoming Prime Gaming giveaways announced yet</string>
+    <string name="section_prime_upcoming_empty_body">Amazon usually announces new games closer to the end of current giveaways.</string>
+    <string name="section_humble_discounts_title">Best Humble Bundle deals</string>
+    <string name="section_humble_discounts_subtitle">Top 30 Humble Bundle store offers. Prices are usually in USD and do not depend on region; when a currency is selected, they are converted at the exchange rate (≈). The store does not provide end dates.</string>
+    <string name="section_humble_discounts_empty_title">No Humble Bundle discounts right now</string>
+
+    <!-- Calendar -->
+    <string name="calendar_empty_title">No upcoming giveaways yet</string>
+    <string name="calendar_empty_body">Epic Games and Prime Gaming haven\'t announced any new free games yet. Check back later.</string>
+    <string name="calendar_intro_title">Giveaway calendar</string>
+    <string name="calendar_intro_subtitle">Upcoming free games from Epic Games and Prime Gaming. You can add a giveaway\'s start to your phone\'s calendar.</string>
+    <string name="calendar_add_to_calendar">Add to calendar</string>
+    <string name="calendar_ending_in_calendar">Add end to calendar</string>
+    <string name="calendar_short">Add to calendar</string>
+    <string name="calendar_event_free_title">Free: %1$s (%2$s)</string>
+    <string name="calendar_event_giveaway_on">Giveaway on %1$s\n</string>
+    <string name="calendar_event_start">Starts: %1$s\n</string>
+    <string name="calendar_event_end">Ends: %1$s\n</string>
+    <string name="calendar_event_giveaway_ending_title">Giveaway ending: %1$s (%2$s)</string>
+    <string name="calendar_event_free_ending_title">Free offer ending: %1$s (%2$s)</string>
+    <string name="calendar_event_deal_ending_title">Sale ending: %1$s (%2$s)</string>
+    <string name="calendar_event_deal_on">Deal on %1$s\n</string>
+    <string name="calendar_event_price_free">Price: free\n</string>
+    <string name="calendar_event_discount">Discount: −%1$d%%\n</string>
+    <string name="calendar_event_price">Price: %1$s</string>
+    <string name="calendar_event_instead"> (was %1$s)</string>
+    <string name="calendar_event_ends">Ends: %1$s\n</string>
+
+    <!-- Deals controls -->
+    <string name="deals_sort_loaded">Default</string>
+    <string name="deals_sort_discount">Discount</string>
+    <string name="deals_sort_price">Price</string>
+    <string name="deals_sort_name">Name</string>
+    <string name="deals_sort_ending">Ending</string>
+    <string name="deals_load_more_loading">Loading…</string>
+    <string name="deals_load_more">Show more</string>
+    <string name="deals_filter_high_discount">50%+</string>
+    <string name="deals_filter_ending_soon">Ending soon</string>
+    <string name="deals_search_hint">Search by title</string>
+    <string name="deals_search_clear">Clear search</string>
+    <string name="deals_no_results_title">Nothing found</string>
+    <string name="deals_no_results_body">Try changing your query or resetting the filters.</string>
+    <string name="deals_reset_filters">Reset filters</string>
+
+    <!-- Settings -->
+    <string name="settings_back">Back</string>
+    <string name="settings_section_region_currency">Region &amp; currency</string>
+    <string name="settings_region_currency_note">Region affects prices on Epic Games, Steam and GOG. Humble Bundle shows storefront prices (usually USD) and does not depend on the manual region, and Prime Gaming does not depend on region either. The selected currency is applied to all stores by exchange rate.</string>
+    <string name="settings_notifications_title">Notifications</string>
+    <string name="settings_notifications_note">Giveaways and discounts can be enabled separately. Notifications are sent about new items and about endings of deals with a known end date.</string>
+    <string name="settings_freebies_title">Free giveaways</string>
+    <string name="settings_freebies_subtitle">New giveaways on Epic Games, Steam, GOG and Prime Gaming</string>
+    <string name="settings_discounts_title">Discounts</string>
+    <string name="settings_discounts_subtitle">New offers in the top 30 on Epic, Steam, GOG and Humble Bundle</string>
+    <string name="settings_stores_title">Stores</string>
+    <string name="settings_check_interval_title">Check interval</string>
+    <string name="settings_check_interval_subtitle">How often to check for new giveaways and discounts in the background</string>
+    <string name="settings_interval_hours">%1$d h</string>
+    <string name="settings_quiet_hours_title">Quiet hours</string>
+    <string name="settings_quiet_hours_subtitle">Do not check in the background or send reminders during the selected time</string>
+    <string name="settings_quiet_start">Start</string>
+    <string name="settings_quiet_end">End</string>
+    <string name="settings_quiet_same">Start and end are the same — quiet hours are inactive. Choose different times.</string>
+    <string name="settings_quiet_summary">Quiet hours: from %1$s to %2$s. Checks and reminders during this time are moved to %3$s.</string>
+    <string name="settings_quiet_summary_overnight">Quiet hours: from %1$s to %2$s (overnight). Checks and reminders during this time are moved to %3$s.</string>
+    <string name="settings_check_now">Check now</string>
+    <string name="settings_checking_now">Checking for new items…</string>
+    <string name="settings_section_language">Language</string>
+    <string name="settings_language_title">Interface language</string>
+    <string name="settings_language_subtitle">Applies to the interface, notifications and widget</string>
+    <string name="language_system">System</string>
+    <string name="language_english">English</string>
+    <string name="language_russian">Русский</string>
+    <string name="settings_section_appearance">Appearance</string>
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_icon_title">App icon</string>
+    <string name="settings_icon_subtitle">The icon on your home screen and in the app list. Changes immediately.</string>
+    <string name="settings_icon_description">%1$s icon</string>
+    <string name="settings_compact_title">Compact list</string>
+    <string name="settings_compact_subtitle">Show giveaway and discount cards more compactly</string>
+    <string name="settings_section_updates">App updates</string>
+    <string name="settings_updates_note">The app checks for new versions on GitHub Releases and can download an APK to install over the current version.</string>
+    <string name="settings_background_note">Background checks run at the selected interval (%1$d h) when the internet is available. Android may delay background tasks to save battery.</string>
+    <string name="settings_currency_auto">Auto (store currency)</string>
+    <string name="settings_currency_auto_subtitle">Show prices in each store\'s currency for the selected region</string>
+    <string name="settings_currency_auto_dialog_subtitle">No conversion — prices in each store\'s currency</string>
+    <string name="settings_currency_subtitle_converted">Prices in other currencies are converted at the exchange rate and marked with ≈</string>
+    <string name="settings_currency_title">Currency</string>
+    <string name="settings_currency_dialog_note">Store prices are converted to the selected currency at the exchange rate. If the store currency matches, the price is shown without ≈.</string>
+    <string name="settings_region_dialog_note">Country used for prices on Epic Games, Steam and GOG. Display currency is selected separately.</string>
+    <string name="settings_notifications_denied_snackbar">Notifications are disabled. Allow them in Android settings.</string>
+    <string name="settings_notifications_blocked_title">Notifications are blocked by the system</string>
+    <string name="settings_notifications_blocked_body">Allow them for the app, otherwise the toggles cannot show notifications.</string>
+    <string name="settings_how_title">How it works</string>
+    <string name="settings_how_background_title">Background check</string>
+    <string name="settings_how_background_body">At the selected interval (%1$d h) when the internet is available.</string>
+    <string name="settings_how_reminders_title">Ending reminders</string>
+    <string name="settings_how_reminders_body">24 hours and 2 hours before the end of a limited-time Epic Games or Prime Gaming giveaway and an Epic Games or Steam deal, if the store reports an end date. Notifications for the relevant section must be enabled.</string>
+    <string name="settings_how_quiet_body">Checks and reminders during this time are moved to the end of quiet hours if the offer has not ended yet.</string>
+    <string name="settings_how_new_title">New items only</string>
+    <string name="settings_how_new_body">We do not notify again about giveaways and discounts already shown.</string>
+    <string name="settings_how_first_title">First launch</string>
+    <string name="settings_how_first_body">After enabling, the app remembers current items without sending notifications.</string>
+    <string name="settings_how_android_title">Android permission</string>
+    <string name="settings_how_android_body">On Android 13 and newer, the system will ask for permission when you turn on the toggle.</string>
+    <string name="settings_how_check_now_body">The button runs a check immediately without waiting for the background one and ignores quiet hours.</string>
+    <string name="settings_about_title">Important notes about data</string>
+    <string name="settings_about_region_body">Region sets the country for prices on Epic Games, Steam and GOG. The selected currency converts all prices at the exchange rate; prices in the store\'s native currency are shown without ≈.</string>
+    <string name="settings_about_rates_title">Exchange rates</string>
+    <string name="settings_about_rates_body">Loaded from open.er-api.com and cached. If a rate is unavailable, prices remain in store currency.</string>
+    <string name="settings_about_humble_title">Humble Bundle</string>
+    <string name="settings_about_humble_body">Storefront prices are usually in USD and do not depend on the manual region choice; when a currency is selected, they are converted at the exchange rate.</string>
+    <string name="settings_about_prime_title">Prime Gaming</string>
+    <string name="settings_about_prime_body">Free games are available only with an Amazon Prime subscription.</string>
+    <string name="settings_about_gog_title">GOG “Free”</string>
+    <string name="settings_about_gog_body">These are free games in the GOG catalog, not limited-time giveaways.</string>
+    <string name="settings_about_deadlines_title">Deal end dates</string>
+    <string name="settings_about_deadlines_body">Epic Games and Steam report end dates for some deals; for other items, as well as GOG and Humble Bundle, the end date is unknown, so they have no timer or reminders.</string>
+    <string name="settings_about_widget_title">Home screen widget</string>
+    <string name="settings_about_widget_body">Shows up to four current or upcoming giveaways. Add the NerfPrice widget to your home screen from your launcher\'s widget menu.</string>
+
+    <!-- Update UI -->
+    <string name="update_banner_title">Update available</string>
+    <string name="update_banner_subtitle_downloading">Downloading update</string>
+    <string name="update_banner_subtitle_downloading_size">Downloading update · %1$s</string>
+    <string name="update_banner_subtitle_downloaded">Download complete</string>
+    <string name="update_banner_subtitle_downloaded_verified">Download complete · SHA-256 verified</string>
+    <string name="update_banner_subtitle_available">A new version is available. Your settings will be kept.</string>
+    <string name="update_banner_subtitle_available_size">A new version is available · %1$s. Your settings will be kept.</string>
+    <string name="update_progress_bytes_total">%1$s of %2$s</string>
+    <string name="update_download_failed">Download failed: %1$s</string>
+    <string name="update_whats_new">What\'s new</string>
+    <string name="update_download">Download</string>
+    <string name="update_install">Install</string>
+    <string name="update_allow">Allow</string>
+    <string name="update_install_permission_hint_banner">To install, allow installs from this source in Android settings and come back here.</string>
+    <string name="update_install_permission_hint_dialog">Allow installs from this source in Android settings — the installer will open automatically when you return.</string>
+    <string name="update_installer_launch_failed">Could not launch the Android installer.</string>
+    <string name="update_install_permission_denied">Install permission was not granted.</string>
+    <string name="update_file_not_found">Update file not found.</string>
+    <string name="update_permission_settings_failed">Could not open install permission settings.</string>
+    <string name="unit_mb">MB</string>
+    <string name="unit_kb">KB</string>
+    <string name="update_size_zero">0 MB</string>
+    <string name="update_size_mb">%1$s MB</string>
+    <string name="update_size_kb">%1$s KB</string>
+    <string name="settings_update_app_version">App version</string>
+    <string name="settings_update_version_build">%1$s (build %2$s)</string>
+    <string name="settings_update_source">Check for new versions on GitHub Releases</string>
+    <string name="settings_update_status_downloading">Downloading…</string>
+    <string name="settings_update_status_downloading_percent">Downloading… %1$d%% — open</string>
+    <string name="settings_update_status_downloading_open">Downloading… — open</string>
+    <string name="settings_update_status_downloaded">Downloaded — open to install</string>
+    <string name="settings_update_status_prompt">Tap to view changes and download</string>
+    <string name="settings_update_version_available">Version %1$s available</string>
+    <string name="settings_update_latest">You have the latest version</string>
+    <string name="settings_update_check_failed">Could not check for updates: %1$s</string>
+    <string name="settings_update_checking">Checking…</string>
+    <string name="settings_update_check_retry">Check again</string>
+    <string name="settings_update_check">Check for updates</string>
+    <string name="dialog_update_installed_version">Installed version %1$s</string>
+    <string name="dialog_update_version">Version %1$s</string>
+    <string name="dialog_update_no_notes">The release notes contain no changelog.</string>
+    <string name="dialog_update_sha256">SHA-256 checksum</string>
+    <string name="dialog_update_downloaded_verified">File downloaded, SHA-256 verified</string>
+    <string name="dialog_update_downloaded">File downloaded</string>
+    <string name="dialog_update_link_failed">Could not open the link in a browser.</string>
+    <string name="dialog_update_github">On GitHub</string>
+    <string name="dialog_update_after_download_sha256">After downloading, the file will be verified with SHA-256 and the Android installer will open. Your settings and data will be kept.</string>
+    <string name="dialog_update_after_download">After downloading, the Android installer will open. Your settings and data will be kept.</string>
+
+    <!-- Update errors -->
+    <string name="update_error_no_tag">GitHub response has no release tag</string>
+    <string name="update_error_no_asset">Release %1$s has no file %2$s</string>
+    <string name="update_error_bad_apk_link">GitHub returned an invalid APK link</string>
+    <string name="update_error_dir_not_found">Download directory not found</string>
+    <string name="update_error_dir_create">Could not create download directory</string>
+    <string name="update_error_replace_old">Could not replace the old update file</string>
+    <string name="update_error_rate_limit">GitHub rate limit exceeded. Try again later.</string>
+    <string name="update_error_no_releases">No releases have been published on GitHub yet.</string>
+    <string name="update_error_github_code">GitHub returned error %1$d.</string>
+    <string name="update_error_bad_github_response">Invalid GitHub response.</string>
+    <string name="network_no_internet">No internet connection.</string>
+    <string name="update_error_timeout">GitHub did not respond in time. Try again.</string>
+    <string name="update_error_connect">Could not reach GitHub. Check your internet connection.</string>
+    <string name="update_error_check_failed">Could not check for updates.</string>
+    <string name="update_error_checksum">File failed SHA-256 verification. Try downloading again.</string>
+    <string name="update_error_incomplete">The file did not download completely. Try again.</string>
+    <string name="update_error_download_server">Download server returned error %1$d.</string>
+    <string name="update_error_download_timeout">Download took too long.</string>
+    <string name="update_error_download_connection">Could not download the file. Check your connection and try again.</string>
+    <string name="update_error_download_failed">Could not download the update.</string>
+
+    <!-- Network and prices -->
+    <string name="http_empty_response">Empty server response</string>
+    <string name="http_network_unknown">Unknown network error</string>
+    <string name="prices_error_service">Exchange rate service returned an error</string>
+    <string name="prices_error_format">Unexpected exchange rate format</string>
+    <string name="prices_error_empty">Empty exchange rate list</string>
+    <string name="prices_log_load_failed">Failed to load exchange rates</string>
+
+    <!-- Store errors -->
+    <string name="store_error_http">The server returned HTTP error %1$d.</string>
+    <string name="store_error_timeout">The server did not respond in time.</string>
+    <string name="store_error_connect">Could not connect to the server.</string>
+    <string name="store_error_bad_response">The server returned an unexpected response.</string>
+    <string name="store_error_parse">Failed to parse the server response.</string>
+    <string name="store_error_network">Network error. Check your connection and try again.</string>
+    <string name="store_error_unknown">Unknown error.</string>
+    <string name="store_error_no_paging">Paging is not available for %1$s</string>
+    <string name="store_section_epic_freebies">Epic giveaways</string>
+    <string name="store_section_epic_discounts">Epic discounts</string>
+    <string name="store_section_steam_freebies">Steam giveaways</string>
+    <string name="store_section_steam_discounts">Steam discounts</string>
+    <string name="store_section_gog_freebies">GOG free games</string>
+    <string name="store_section_gog_discounts">GOG discounts</string>
+    <string name="store_section_prime_freebies">Prime Gaming giveaways</string>
+    <string name="store_section_humble_discounts">Humble Bundle discounts</string>
+    <string name="store_section_load_failed">Failed to load section: %1$s</string>
+    <string name="store_error_epic_format">Unexpected Epic Games Store response format</string>
+    <string name="store_error_epic_graphql">GraphQL error</string>
+    <string name="store_error_steam_format">Unexpected Steam response format</string>
+    <string name="store_error_gog_format">Unexpected GOG response format</string>
+    <string name="store_error_prime_token">Prime Gaming did not issue a session token</string>
+    <string name="store_error_prime_error">Prime Gaming returned an error</string>
+    <string name="store_error_prime_format">Unexpected Prime Gaming response format</string>
+    <string name="store_error_humble_format">Unexpected Humble Bundle response format</string>
+    <string name="store_region_detect_failed">Failed to detect store region</string>
+
+    <!-- Calendar favorites and notifications -->
+    <string name="conversion_notice">Could not load exchange rates — prices are shown in store currency.</string>
+    <string name="notif_channel_freebies_name">Free giveaways</string>
+    <string name="notif_channel_freebies_desc">New free games on Epic Games, Steam, GOG and Prime Gaming</string>
+    <string name="notif_channel_discounts_name">Discounts</string>
+    <string name="notif_channel_discounts_desc">New discounts on Epic Games, Steam, GOG and Humble Bundle</string>
+    <string name="notif_channel_ending_name">Giveaway endings</string>
+    <string name="notif_channel_ending_desc">Reminders about giveaways ending within the next day or couple of hours</string>
+    <string name="notif_channel_discount_ending_name">Sale endings</string>
+    <string name="notif_channel_discount_ending_desc">Reminders about sales ending within the next day or couple of hours</string>
+    <string name="notif_freebies_title_new">New free games</string>
+    <string name="notif_freebies_title_now">Free now</string>
+    <string name="notif_freebies_title_soon">Free soon</string>
+    <string name="notif_section_now">Now:</string>
+    <string name="notif_section_soon">Soon:</string>
+    <string name="notif_more_items">…and %1$d more</string>
+    <string name="notif_freebies_summary_fallback">Open the app to see details.</string>
+    <string name="notif_discounts_summary_fallback">New discounts are available.</string>
+    <string name="notif_discounts_title_new">New discounts</string>
+    <string name="notif_ending_giveaway_single">Giveaway ending soon</string>
+    <string name="notif_ending_giveaway_many">Giveaways ending soon</string>
+    <string name="notif_ending_giveaway_footer">Claim it before the giveaway ends.</string>
+    <string name="notif_ending_discount_single">Sale ending soon</string>
+    <string name="notif_ending_discount_many">Sales ending soon</string>
+    <string name="notif_ending_discount_footer">Buy before the sale ends.</string>
+    <string name="notif_line_freebie_current">• %1$s (%2$s) — until %3$s</string>
+    <string name="notif_line_freebie_upcoming">• %1$s (%2$s) — from %3$s</string>
+    <string name="notif_line_discount">• %1$s (%2$s) — −%3$d%%, %4$s</string>
+    <string name="notif_line_free">• %1$s (%2$s) — free</string>
+
 </resources>

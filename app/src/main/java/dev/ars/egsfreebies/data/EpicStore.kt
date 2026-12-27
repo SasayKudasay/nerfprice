@@ -1,5 +1,7 @@
 package dev.ars.egsfreebies.data
 
+import dev.ars.egsfreebies.Loc
+import dev.ars.egsfreebies.R
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
@@ -12,7 +14,7 @@ import java.util.Locale
 internal object EpicStore {
     private const val API_URL = "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions"
     private const val GRAPHQL_URL = "https://store.epicgames.com/graphql"
-    private const val LOCALE = "ru-RU"
+    private val LOCALE: String get() = Loc.apiLocale
     private val JSON_MEDIA = "application/json; charset=utf-8".toMediaType()
 
     private val DISCOUNTS_QUERY = """
@@ -95,7 +97,7 @@ internal object EpicStore {
             ?.optJSONObject("Catalog")
             ?.optJSONObject("searchStore")
             ?.optJSONArray("elements")
-            ?: throw ApiException("Неожиданный формат ответа Epic Games Store")
+            ?: throw ApiException(Loc.s(R.string.store_error_epic_format))
         parseFreebies(elements.objects(), Instant.now(), LOCALE)
     }
 
@@ -125,13 +127,13 @@ internal object EpicStore {
             val messages = errors.objects().mapNotNull { error ->
                 error.stringOrNull("message")?.takeIf { it.isNotBlank() }
             }
-            throw ApiException(messages.joinToString("; ").ifEmpty { "ошибка GraphQL" })
+            throw ApiException(messages.joinToString("; ").ifEmpty { Loc.s(R.string.store_error_epic_graphql) })
         }
         val elements = payload.optJSONObject("data")
             ?.optJSONObject("Catalog")
             ?.optJSONObject("searchStore")
             ?.optJSONArray("elements")
-            ?: throw ApiException("Неожиданный формат ответа Epic Games Store")
+            ?: throw ApiException(Loc.s(R.string.store_error_epic_format))
         val items = elements.objects()
         DealsPage(parseDiscounts(items, LOCALE, Instant.now()), items.size)
     }

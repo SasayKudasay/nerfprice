@@ -1,5 +1,6 @@
 package dev.ars.egsfreebies
 
+import android.content.Context
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -22,6 +23,10 @@ import dev.ars.egsfreebies.ui.EgsViewModel
 
 class MainActivity : ComponentActivity() {
     private val viewModel: EgsViewModel by viewModels()
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(Loc.wrapContext(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,6 +64,12 @@ class MainActivity : ComponentActivity() {
                         onStoreNotificationsChange = viewModel::setStoreNotifications,
                         onRegionChange = viewModel::setRegionOverride,
                         onCurrencyChange = viewModel::setCurrencyOverride,
+                        onLanguageChange = { language ->
+                            if (language != state.language) {
+                                viewModel.setLanguage(language)
+                                recreate()
+                            }
+                        },
                         onThemeModeChange = viewModel::setThemeMode,
                         onIconVariantChange = viewModel::setIconVariant,
                         onCompactModeChange = viewModel::setCompactMode,

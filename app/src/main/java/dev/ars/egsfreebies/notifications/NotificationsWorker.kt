@@ -3,6 +3,8 @@ package dev.ars.egsfreebies.notifications
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import dev.ars.egsfreebies.Loc
+import dev.ars.egsfreebies.R
 import dev.ars.egsfreebies.data.DataCache
 import dev.ars.egsfreebies.data.Deal
 import dev.ars.egsfreebies.data.ExchangeRates
@@ -94,7 +96,7 @@ class NotificationsWorker(
                 seededKey = SettingsStore.SEEDED_FREEBIES_STEAM,
             ) { "steam:${it.id}" }
             if (settings.isStoreNotificationsEnabled(StoreId.STEAM)) {
-                fresh.mapTo(currentLines) { "• ${it.title} (Steam) — бесплатно" }
+                fresh.mapTo(currentLines) { Loc.s(R.string.notif_line_free, it.title, StoreId.STEAM.shortLabel) }
             }
         }
 
@@ -106,7 +108,7 @@ class NotificationsWorker(
                 seededKey = SettingsStore.SEEDED_FREEBIES_GOG,
             ) { "gog:${it.id}" }
             if (settings.isStoreNotificationsEnabled(StoreId.GOG)) {
-                fresh.mapTo(currentLines) { "• ${it.title} (GOG) — бесплатно" }
+                fresh.mapTo(currentLines) { Loc.s(R.string.notif_line_free, it.title, StoreId.GOG.shortLabel) }
             }
         }
 
@@ -249,7 +251,7 @@ class NotificationsWorker(
     }
 
     private fun discountLine(deal: Deal): String =
-        "• ${deal.title} (${deal.store.shortLabel}) — −${deal.discountPercent}%, ${deal.finalPrice}"
+        Loc.s(R.string.notif_line_discount, deal.title, deal.store.shortLabel, deal.discountPercent, deal.finalPrice)
 
     companion object {
         const val KEY_IGNORE_QUIET = "ignore_quiet"
@@ -292,9 +294,9 @@ class NotificationsWorker(
             get() = "${item.store.key}:${item.kind}:${item.id}"
 
         fun line(): String = if (current) {
-            "• ${item.title} (${item.store.shortLabel}) — до ${item.endText}"
+            Loc.s(R.string.notif_line_freebie_current, item.title, item.store.shortLabel, item.endText)
         } else {
-            "• ${item.title} (${item.store.shortLabel}) — с ${item.startText}"
+            Loc.s(R.string.notif_line_freebie_upcoming, item.title, item.store.shortLabel, item.startText)
         }
     }
 }

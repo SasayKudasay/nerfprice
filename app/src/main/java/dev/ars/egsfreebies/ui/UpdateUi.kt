@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -51,6 +52,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import dev.ars.egsfreebies.Loc
 import dev.ars.egsfreebies.R
 import dev.ars.egsfreebies.update.ReleaseNoteBlock
 import dev.ars.egsfreebies.update.ReleaseNotes
@@ -111,7 +113,7 @@ internal fun UpdateAvailableBanner(
                 Spacer(Modifier.width(11.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Появилось обновление",
+                        text = stringResource(R.string.update_banner_title),
                         style = MaterialTheme.typography.labelLarge.copy(
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -130,19 +132,17 @@ internal fun UpdateAvailableBanner(
                     )
                     Spacer(Modifier.height(1.dp))
                     val subtitle = when {
-                        downloading -> buildString {
-                            append("Скачиваем обновление")
-                            release.apkSize?.let { append(" · ").append(formatUpdateBytes(it)) }
+                        downloading -> release.apkSize?.let {
+                            stringResource(R.string.update_banner_subtitle_downloading_size, formatUpdateBytes(it))
+                        } ?: stringResource(R.string.update_banner_subtitle_downloading)
+                        downloaded -> if (update.checksumVerified) {
+                            stringResource(R.string.update_banner_subtitle_downloaded_verified)
+                        } else {
+                            stringResource(R.string.update_banner_subtitle_downloaded)
                         }
-                        downloaded -> buildString {
-                            append("Загрузка завершена")
-                            if (update.checksumVerified) append(" · SHA-256 проверен")
-                        }
-                        else -> buildString {
-                            append("Доступна новая версия")
-                            release.apkSize?.let { append(" · ").append(formatUpdateBytes(it)) }
-                            append(". Настройки сохранятся.")
-                        }
+                        else -> release.apkSize?.let {
+                            stringResource(R.string.update_banner_subtitle_available_size, formatUpdateBytes(it))
+                        } ?: stringResource(R.string.update_banner_subtitle_available)
                     }
                     Text(
                         text = subtitle,
@@ -179,16 +179,7 @@ internal fun UpdateAvailableBanner(
                     }
                     Spacer(Modifier.height(2.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        val progressText = buildString {
-                            append(formatUpdateBytes(update.downloadedBytes))
-                            val total = update.totalBytes
-                            if (total != null && total > 0L) {
-                                append(" из ").append(formatUpdateBytes(total))
-                            }
-                            update.progress?.let {
-                                append(" · ").append((it * 100).roundToInt()).append('%')
-                            }
-                        }
+                        val progressText = downloadProgressText(update)
                         Text(
                             text = progressText,
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
@@ -200,7 +191,7 @@ internal fun UpdateAvailableBanner(
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                         ) {
                             Text(
-                                text = "Отмена",
+                                text = stringResource(R.string.common_cancel),
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                             )
@@ -209,7 +200,7 @@ internal fun UpdateAvailableBanner(
                 }
 
                 update.downloadError != null -> {
-                    ErrorNote("Не удалось скачать: ${update.downloadError}")
+                    ErrorNote(stringResource(R.string.update_download_failed, update.downloadError))
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(
@@ -219,7 +210,7 @@ internal fun UpdateAvailableBanner(
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.35f)),
                             contentPadding = PaddingValues(vertical = 10.dp),
                         ) {
-                            Text("Что нового", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(stringResource(R.string.update_whats_new), fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                         Button(
                             onClick = onDownload,
@@ -233,7 +224,7 @@ internal fun UpdateAvailableBanner(
                                 modifier = Modifier.size(17.dp),
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text("Повторить", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(stringResource(R.string.common_retry), fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                     }
                 }
@@ -257,7 +248,7 @@ internal fun UpdateAvailableBanner(
                                 modifier = Modifier.size(17.dp),
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text("Что нового", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(stringResource(R.string.update_whats_new), fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                         Button(
                             onClick = install.onInstall,
@@ -272,7 +263,7 @@ internal fun UpdateAvailableBanner(
                             )
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                text = if (canInstall) "Установить" else "Разрешить",
+                                text = if (canInstall) stringResource(R.string.update_install) else stringResource(R.string.update_allow),
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
                             )
@@ -281,7 +272,7 @@ internal fun UpdateAvailableBanner(
                     if (!canInstall) {
                         Spacer(Modifier.height(7.dp))
                         Text(
-                            text = "Чтобы установить, разрешите установку из этого источника в настройках Android и вернитесь сюда.",
+                            text = stringResource(R.string.update_install_permission_hint_banner),
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp, lineHeight = 15.sp),
                             color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.78f),
                         )
@@ -303,7 +294,7 @@ internal fun UpdateAvailableBanner(
                                 modifier = Modifier.size(17.dp),
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text("Что нового", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(stringResource(R.string.update_whats_new), fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                         Button(
                             onClick = onDownload,
@@ -317,7 +308,7 @@ internal fun UpdateAvailableBanner(
                                 modifier = Modifier.size(17.dp),
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text("Скачать", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                            Text(stringResource(R.string.update_download), fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                     }
                 }
@@ -361,6 +352,10 @@ private data class InstallAction(
 @Composable
 private fun rememberInstallAction(file: File?): InstallAction {
     val context = LocalContext.current
+    val installerLaunchFailed = stringResource(R.string.update_installer_launch_failed)
+    val installPermissionDenied = stringResource(R.string.update_install_permission_denied)
+    val fileNotFound = stringResource(R.string.update_file_not_found)
+    val permissionSettingsFailed = stringResource(R.string.update_permission_settings_failed)
     var canInstall by remember { mutableStateOf(UpdateInstaller.canInstall(context)) }
     var error by remember { mutableStateOf<String?>(null) }
     var pendingPermission by remember { mutableStateOf(false) }
@@ -374,10 +369,10 @@ private fun rememberInstallAction(file: File?): InstallAction {
             if (allowed) {
                 val apk = latestFile
                 if (apk == null || !UpdateInstaller.openInstaller(context, apk)) {
-                    error = "Не удалось запустить установщик Android."
+                    error = installerLaunchFailed
                 }
             } else {
-                error = "Разрешение на установку не выдано."
+                error = installPermissionDenied
             }
         }
     }
@@ -389,11 +384,11 @@ private fun rememberInstallAction(file: File?): InstallAction {
             error = null
             val apk = latestFile
             when {
-                apk == null -> error = "Файл обновления не найден."
+                apk == null -> error = fileNotFound
                 UpdateInstaller.canInstall(context) -> {
                     canInstall = true
                     if (!UpdateInstaller.openInstaller(context, apk)) {
-                        error = "Не удалось запустить установщик Android."
+                        error = installerLaunchFailed
                     }
                 }
                 else -> {
@@ -401,7 +396,7 @@ private fun rememberInstallAction(file: File?): InstallAction {
                     pendingPermission = true
                     if (!UpdateInstaller.openInstallPermissionSettings(context)) {
                         pendingPermission = false
-                        error = "Не удалось открыть настройки разрешения установки."
+                        error = permissionSettingsFailed
                     }
                 }
             }
@@ -410,20 +405,25 @@ private fun rememberInstallAction(file: File?): InstallAction {
 }
 
 internal fun formatUpdateBytes(bytes: Long): String {
-    if (bytes <= 0L) return "0 МБ"
+    if (bytes <= 0L) return Loc.s(R.string.update_size_zero)
+    val decimalSeparator = if (Loc.isRussian) ',' else '.'
     val mb = bytes / (1024.0 * 1024.0)
     if (mb >= 1.0) {
-        return String.format(Locale.ROOT, "%.1f", mb).replace('.', ',') + " МБ"
+        val number = String.format(Locale.ROOT, "%.1f", mb).replace('.', decimalSeparator)
+        return Loc.s(R.string.update_size_mb, number)
     }
     val kb = bytes / 1024.0
-    return String.format(Locale.ROOT, "%.0f", kb).replace('.', ',') + " КБ"
+    val number = String.format(Locale.ROOT, "%.0f", kb).replace('.', decimalSeparator)
+    return Loc.s(R.string.update_size_kb, number)
 }
 
 private fun downloadProgressText(update: UpdateUiState): String = buildString {
-    append(formatUpdateBytes(update.downloadedBytes))
+    val downloaded = formatUpdateBytes(update.downloadedBytes)
     val total = update.totalBytes
     if (total != null && total > 0L) {
-        append(" из ").append(formatUpdateBytes(total))
+        append(Loc.s(R.string.update_progress_bytes_total, downloaded, formatUpdateBytes(total)))
+    } else {
+        append(downloaded)
     }
     update.progress?.let {
         append(" · ").append((it * 100).roundToInt()).append('%')
@@ -469,12 +469,12 @@ internal fun UpdatesSettingsCard(
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Версия приложения",
+                        text = stringResource(R.string.settings_update_app_version),
                         style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Text(
-                        text = "${update.currentVersion} (сборка ${update.currentVersionCode})",
+                        text = stringResource(R.string.settings_update_version_build, update.currentVersion, update.currentVersionCode),
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontSize = 17.sp,
                             fontWeight = FontWeight.Bold,
@@ -483,7 +483,7 @@ internal fun UpdatesSettingsCard(
                     )
                     Spacer(Modifier.height(1.dp))
                     Text(
-                        text = "Проверка новых версий в GitHub Releases",
+                        text = stringResource(R.string.settings_update_source),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -503,13 +503,11 @@ internal fun UpdatesSettingsCard(
             ) {
                 if (release != null) {
                     val status = when {
-                        update.downloading -> buildString {
-                            append("Скачивается…")
-                            update.progress?.let { append(' ').append((it * 100).roundToInt()).append('%') }
-                            append(" — открыть")
-                        }
-                        update.downloadComplete -> "Скачано — открыть и установить"
-                        else -> "Нажмите, чтобы посмотреть изменения и скачать"
+                        update.downloading -> update.progress?.let {
+                            stringResource(R.string.settings_update_status_downloading_percent, (it * 100).roundToInt())
+                        } ?: stringResource(R.string.settings_update_status_downloading_open)
+                        update.downloadComplete -> stringResource(R.string.settings_update_status_downloaded)
+                        else -> stringResource(R.string.settings_update_status_prompt)
                     }
                     val shape = RoundedCornerShape(15.dp)
                     Surface(
@@ -536,7 +534,7 @@ internal fun UpdatesSettingsCard(
                             Spacer(Modifier.width(9.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Доступна версия ${release.version}",
+                                    text = stringResource(R.string.settings_update_version_available, release.version),
                                     style = MaterialTheme.typography.titleSmall.copy(
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.SemiBold,
@@ -568,7 +566,7 @@ internal fun UpdatesSettingsCard(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = "Установлена последняя версия",
+                            text = stringResource(R.string.settings_update_latest),
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Medium,
@@ -597,7 +595,7 @@ internal fun UpdatesSettingsCard(
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                text = "Не удалось проверить обновления: $error",
+                                text = stringResource(R.string.settings_update_check_failed, error),
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 17.sp),
                             )
                         }
@@ -620,7 +618,7 @@ internal fun UpdatesSettingsCard(
                             color = MaterialTheme.colorScheme.primary,
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text("Проверяем…", fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.settings_update_checking), fontWeight = FontWeight.SemiBold)
                     } else {
                         Icon(
                             painter = painterResource(R.drawable.ic_refresh),
@@ -629,7 +627,7 @@ internal fun UpdatesSettingsCard(
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            text = if (update.checkError != null) "Повторить проверку" else "Проверить обновления",
+                            text = if (update.checkError != null) stringResource(R.string.settings_update_check_retry) else stringResource(R.string.settings_update_check),
                             fontWeight = FontWeight.SemiBold,
                         )
                     }
@@ -693,7 +691,7 @@ internal fun UpdateDialog(
                     Spacer(Modifier.width(11.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Появилось обновление",
+                            text = stringResource(R.string.update_banner_title),
                             style = MaterialTheme.typography.labelLarge.copy(
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -711,7 +709,7 @@ internal fun UpdateDialog(
                             overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            text = "Установлена версия ${update.currentVersion}",
+                            text = stringResource(R.string.dialog_update_installed_version, update.currentVersion),
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -719,7 +717,7 @@ internal fun UpdateDialog(
                     IconButton(onClick = onDismiss, modifier = Modifier.size(38.dp)) {
                         Icon(
                             painter = painterResource(R.drawable.ic_close),
-                            contentDescription = "Закрыть",
+                            contentDescription = stringResource(R.string.common_close),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(20.dp),
                         )
@@ -761,7 +759,7 @@ internal fun UpdateDialog(
                                     color = MaterialTheme.colorScheme.onSurface,
                                 )
                                 val meta = buildString {
-                                    append("Версия ").append(release.version)
+                                    append(stringResource(R.string.dialog_update_version, release.version))
                                     release.apkSize?.let { append(" · ").append(formatUpdateBytes(it)) }
                                 }
                                 Text(
@@ -775,7 +773,7 @@ internal fun UpdateDialog(
 
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        text = "Что нового",
+                        text = stringResource(R.string.update_whats_new),
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
@@ -786,7 +784,7 @@ internal fun UpdateDialog(
 
                     if (notes.isEmpty()) {
                         Text(
-                            text = "В описании релиза нет списка изменений.",
+                            text = stringResource(R.string.dialog_update_no_notes),
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -843,7 +841,7 @@ internal fun UpdateDialog(
                     if (release.sha256 != null) {
                         Spacer(Modifier.height(8.dp))
                         Text(
-                            text = "Контрольная сумма SHA-256",
+                            text = stringResource(R.string.dialog_update_sha256),
                             style = MaterialTheme.typography.labelMedium.copy(
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -913,7 +911,7 @@ internal fun UpdateDialog(
                                     onClick = onCancelDownload,
                                     contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                 ) {
-                                    Text("Отмена", fontWeight = FontWeight.SemiBold)
+                                    Text(stringResource(R.string.common_cancel), fontWeight = FontWeight.SemiBold)
                                 }
                             }
                         }
@@ -929,9 +927,9 @@ internal fun UpdateDialog(
                                 Spacer(Modifier.width(7.dp))
                                 Text(
                                     text = if (update.checksumVerified) {
-                                        "Файл скачан, SHA-256 проверен"
+                                        stringResource(R.string.dialog_update_downloaded_verified)
                                     } else {
-                                        "Файл скачан"
+                                        stringResource(R.string.dialog_update_downloaded)
                                     },
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         fontSize = 12.5.sp,
@@ -946,7 +944,7 @@ internal fun UpdateDialog(
                             }
                             if (linkFailed) {
                                 Spacer(Modifier.height(8.dp))
-                                ErrorNote("Не удалось открыть ссылку в браузере.")
+                                ErrorNote(stringResource(R.string.dialog_update_link_failed))
                             }
                             Spacer(Modifier.height(10.dp))
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -957,7 +955,7 @@ internal fun UpdateDialog(
                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                                     contentPadding = PaddingValues(vertical = 11.dp),
                                 ) {
-                                    Text("На GitHub", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                    Text(stringResource(R.string.dialog_update_github), fontWeight = FontWeight.SemiBold, maxLines = 1)
                                 }
                                 Button(
                                     onClick = install.onInstall,
@@ -972,7 +970,7 @@ internal fun UpdateDialog(
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Text(
-                                        text = if (install.canInstall) "Установить" else "Разрешить",
+                                        text = if (install.canInstall) stringResource(R.string.update_install) else stringResource(R.string.update_allow),
                                         fontWeight = FontWeight.SemiBold,
                                         maxLines = 1,
                                     )
@@ -981,7 +979,7 @@ internal fun UpdateDialog(
                             if (!install.canInstall) {
                                 Spacer(Modifier.height(7.dp))
                                 Text(
-                                    text = "Разрешите установку из этого источника в настройках Android — после возврата установщик откроется сам.",
+                                    text = stringResource(R.string.update_install_permission_hint_dialog),
                                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp, lineHeight = 15.sp),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -990,11 +988,11 @@ internal fun UpdateDialog(
 
                         else -> {
                             if (update.downloadError != null) {
-                                ErrorNote("Не удалось скачать: ${update.downloadError}")
+                                ErrorNote(stringResource(R.string.update_download_failed, update.downloadError))
                                 Spacer(Modifier.height(8.dp))
                             }
                             if (linkFailed) {
-                                ErrorNote("Не удалось открыть ссылку в браузере.")
+                                ErrorNote(stringResource(R.string.dialog_update_link_failed))
                                 Spacer(Modifier.height(8.dp))
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1005,7 +1003,7 @@ internal fun UpdateDialog(
                                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                                     contentPadding = PaddingValues(vertical = 11.dp),
                                 ) {
-                                    Text("На GitHub", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                    Text(stringResource(R.string.dialog_update_github), fontWeight = FontWeight.SemiBold, maxLines = 1)
                                 }
                                 Button(
                                     onClick = {
@@ -1029,7 +1027,7 @@ internal fun UpdateDialog(
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Text(
-                                        text = if (update.downloadError != null) "Повторить" else "Скачать",
+                                        text = if (update.downloadError != null) stringResource(R.string.common_retry) else stringResource(R.string.update_download),
                                         fontWeight = FontWeight.SemiBold,
                                         maxLines = 1,
                                     )
@@ -1037,9 +1035,9 @@ internal fun UpdateDialog(
                             }
                             Spacer(Modifier.height(8.dp))
                             val hint = if (release.sha256 != null) {
-                                "После загрузки файл проверится по SHA-256 и откроется системный установщик Android. Настройки и данные сохранятся."
+                                stringResource(R.string.dialog_update_after_download_sha256)
                             } else {
-                                "После загрузки откроется системный установщик Android. Настройки и данные сохранятся."
+                                stringResource(R.string.dialog_update_after_download)
                             }
                             Text(
                                 text = hint,
