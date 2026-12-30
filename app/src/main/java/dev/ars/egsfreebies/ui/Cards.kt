@@ -2,7 +2,9 @@ package dev.ars.egsfreebies.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +31,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -45,6 +49,27 @@ import dev.ars.egsfreebies.data.StoreId
 import java.time.Instant
 
 private val StoreCardShape = RoundedCornerShape(20.dp)
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun Modifier.cardClick(
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+): Modifier {
+    val haptic = LocalHapticFeedback.current
+    val shareLabel = stringResource(R.string.share_action)
+    return combinedClickable(
+        role = Role.Button,
+        onLongClickLabel = if (onLongClick != null) shareLabel else null,
+        onLongClick = onLongClick?.let { callback ->
+            {
+                haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                callback()
+            }
+        },
+        onClick = onClick,
+    )
+}
 
 @Composable
 fun storeColor(store: StoreId): Color {
@@ -185,6 +210,7 @@ fun FreebieCard(
     isCurrent: Boolean,
     compact: Boolean,
     onOpen: () -> Unit,
+    onLongPress: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     onAddToCalendar: (() -> Unit)? = null,
     calendarLabel: String = stringResource(R.string.calendar_add_to_calendar),
@@ -209,6 +235,7 @@ fun FreebieCard(
             dateText = dateText,
             urgent = urgent,
             onOpen = onOpen,
+            onLongPress = onLongPress,
             onAddToCalendar = onAddToCalendar,
             calendarLabel = calendarLabel,
             modifier = modifier,
@@ -223,6 +250,7 @@ fun FreebieCard(
             dateText = dateText,
             urgent = urgent,
             onOpen = onOpen,
+            onLongPress = onLongPress,
             onAddToCalendar = onAddToCalendar,
             calendarLabel = calendarLabel,
             modifier = modifier,
@@ -234,7 +262,7 @@ fun FreebieCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(StoreCardShape)
-            .clickable(role = Role.Button, onClick = onOpen),
+            .cardClick(onClick = onOpen, onLongClick = onLongPress),
         shape = StoreCardShape,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface,
@@ -313,6 +341,7 @@ private fun WideFreebieCard(
     dateText: String,
     urgent: Boolean,
     onOpen: () -> Unit,
+    onLongPress: (() -> Unit)?,
     onAddToCalendar: (() -> Unit)?,
     calendarLabel: String,
     modifier: Modifier = Modifier,
@@ -321,7 +350,7 @@ private fun WideFreebieCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(StoreCardShape)
-            .clickable(role = Role.Button, onClick = onOpen),
+            .cardClick(onClick = onOpen, onLongClick = onLongPress),
         shape = StoreCardShape,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface,
@@ -440,6 +469,7 @@ private fun CompactFreebieCard(
     dateText: String,
     urgent: Boolean,
     onOpen: () -> Unit,
+    onLongPress: (() -> Unit)?,
     onAddToCalendar: (() -> Unit)?,
     calendarLabel: String,
     modifier: Modifier = Modifier,
@@ -451,7 +481,7 @@ private fun CompactFreebieCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .clickable(role = Role.Button, onClick = onOpen),
+            .cardClick(onClick = onOpen, onLongClick = onLongPress),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface,
@@ -557,6 +587,7 @@ fun DealCard(
     deal: Deal,
     compact: Boolean,
     onOpen: () -> Unit,
+    onLongPress: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     onAddToCalendar: (() -> Unit)? = null,
 ) {
@@ -564,6 +595,7 @@ fun DealCard(
         CompactDealCard(
             deal = deal,
             onOpen = onOpen,
+            onLongPress = onLongPress,
             modifier = modifier,
             onAddToCalendar = onAddToCalendar,
         )
@@ -578,7 +610,7 @@ fun DealCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(StoreCardShape)
-            .clickable(role = Role.Button, onClick = onOpen),
+            .cardClick(onClick = onOpen, onLongClick = onLongPress),
         shape = StoreCardShape,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface,
@@ -701,6 +733,7 @@ fun DealCard(
 private fun CompactDealCard(
     deal: Deal,
     onOpen: () -> Unit,
+    onLongPress: (() -> Unit)?,
     modifier: Modifier = Modifier,
     onAddToCalendar: (() -> Unit)? = null,
 ) {
@@ -713,7 +746,7 @@ private fun CompactDealCard(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .clickable(role = Role.Button, onClick = onOpen),
+            .cardClick(onClick = onOpen, onLongClick = onLongPress),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface,

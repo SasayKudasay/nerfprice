@@ -186,6 +186,12 @@
     <string name="snackbar_open_link_error">Не удалось открыть ссылку. Проверьте, что установлен браузер.</string>
     <string name="snackbar_open_store_error">Не удалось открыть %1$s. Проверьте, что установлен браузер.</string>
     <string name="snackbar_open_calendar_error">Не удалось открыть календарь. Проверьте, что установлено приложение календаря.</string>
+    <string name="share_sheet_title">Поделиться предложением</string>
+    <string name="share_action">Поделиться</string>
+    <string name="share_chooser_title">Поделиться с помощью</string>
+    <string name="share_error">Не удалось открыть меню «Поделиться».</string>
+    <string name="share_text_freebie">%1$s — бесплатно в %2$s: %3$s</string>
+    <string name="share_text_deal">%1$s — скидка %2$d%% в %3$s: %4$s</string>
     <string name="store_subtitle_fallback">Раздачи и скидки пяти магазинов</string>
 
     <!-- Section copy -->

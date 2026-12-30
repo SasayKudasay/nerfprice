@@ -198,6 +198,7 @@ fun EgsFreebiesScreen(
     var primeTabIndex by rememberSaveable { mutableIntStateOf(0) }
     var showSettings by rememberSaveable { mutableStateOf(false) }
     var showUpdateDialog by rememberSaveable { mutableStateOf(false) }
+    var shareTarget by remember { mutableStateOf<ShareTarget?>(null) }
 
     BackHandler(enabled = showSettings) { showSettings = false }
 
@@ -256,6 +257,14 @@ fun EgsFreebiesScreen(
         if (!LinkOpener.openWeb(context, item.url)) {
             showSnack(context.getString(R.string.snackbar_open_store_error, item.store.label))
         }
+    }
+
+    fun shareFreebie(item: Freebie) {
+        shareTarget = ShareTarget.FreebieItem(item)
+    }
+
+    fun shareDeal(deal: Deal) {
+        shareTarget = ShareTarget.DealItem(deal)
     }
 
     fun addToCalendar(item: Freebie) {
@@ -384,6 +393,7 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openFreebie(it) },
+                        onLongPress = { shareFreebie(it) },
                         onAddToCalendar = { addFreebieEndingToCalendar(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -397,6 +407,7 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openFreebie(it) },
+                        onLongPress = { shareFreebie(it) },
                         onAddToCalendar = { addToCalendar(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -410,6 +421,7 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openFreebie(it) },
+                        onLongPress = { shareFreebie(it) },
                         onAddToCalendar = { addToCalendar(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -425,6 +437,7 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openDeal(it) },
+                        onLongPress = { shareDeal(it) },
                         onAddToCalendar = { addDealEndingToCalendar(it) },
                         paging = state.discountPaging[StoreId.EPIC],
                         onLoadMore = { onLoadMoreDiscounts(StoreId.EPIC) },
@@ -442,6 +455,7 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openDeal(it) },
+                        onLongPress = { shareDeal(it) },
                         onAddToCalendar = { addDealEndingToCalendar(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -457,6 +471,7 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openDeal(it) },
+                        onLongPress = { shareDeal(it) },
                         onAddToCalendar = { addDealEndingToCalendar(it) },
                         paging = state.discountPaging[StoreId.STEAM],
                         onLoadMore = { onLoadMoreDiscounts(StoreId.STEAM) },
@@ -474,6 +489,7 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openDeal(it) },
+                        onLongPress = { shareDeal(it) },
                         onAddToCalendar = { addDealEndingToCalendar(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -489,6 +505,7 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openDeal(it) },
+                        onLongPress = { shareDeal(it) },
                         onAddToCalendar = { addDealEndingToCalendar(it) },
                         paging = state.discountPaging[StoreId.GOG],
                         onLoadMore = { onLoadMoreDiscounts(StoreId.GOG) },
@@ -504,6 +521,7 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openFreebie(it) },
+                        onLongPress = { shareFreebie(it) },
                         onAddToCalendar = { addFreebieEndingToCalendar(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -517,6 +535,7 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openFreebie(it) },
+                        onLongPress = { shareFreebie(it) },
                         onAddToCalendar = { addToCalendar(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -532,12 +551,27 @@ fun EgsFreebiesScreen(
                         compact = compact,
                         onRefresh = onRefresh,
                         onOpen = { openDeal(it) },
+                        onLongPress = { shareDeal(it) },
                         onAddToCalendar = { addDealEndingToCalendar(it) },
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
             }
         }
+    }
+
+    shareTarget?.let { target ->
+        ShareOfferSheet(
+            target = target,
+            onDismiss = { shareTarget = null },
+            onShare = {
+                val text = buildShareText(context, target)
+                shareTarget = null
+                if (!ShareOpener.shareText(context, text, context.getString(R.string.share_chooser_title))) {
+                    showSnack(context.getString(R.string.share_error))
+                }
+            },
+        )
     }
 
     if (showUpdateDialog && updateState.available != null) {
@@ -795,6 +829,7 @@ private fun FreebiesSection(
     compact: Boolean,
     onRefresh: () -> Unit,
     onOpen: (Freebie) -> Unit,
+    onLongPress: (Freebie) -> Unit,
     onAddToCalendar: (Freebie) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -836,6 +871,7 @@ private fun FreebiesSection(
                     isCurrent = isCurrent,
                     compact = compact,
                     onOpen = { onOpen(item) },
+                    onLongPress = { onLongPress(item) },
                     onAddToCalendar = { onAddToCalendar(item) },
                     calendarLabel = if (isCurrent) stringResource(R.string.calendar_ending_in_calendar) else stringResource(R.string.calendar_add_to_calendar),
                 )
@@ -854,6 +890,7 @@ private fun CalendarSection(
     compact: Boolean,
     onRefresh: () -> Unit,
     onOpen: (Freebie) -> Unit,
+    onLongPress: (Freebie) -> Unit,
     onAddToCalendar: (Freebie) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -918,6 +955,7 @@ private fun CalendarSection(
                         isCurrent = false,
                         compact = compact,
                         onOpen = { onOpen(item) },
+                        onLongPress = { onLongPress(item) },
                         onAddToCalendar = { onAddToCalendar(item) },
                     )
                 }
@@ -949,6 +987,7 @@ private fun DealsSection(
     compact: Boolean,
     onRefresh: () -> Unit,
     onOpen: (Deal) -> Unit,
+    onLongPress: (Deal) -> Unit,
     onAddToCalendar: (Deal) -> Unit,
     paging: DiscountPaging? = null,
     onLoadMore: () -> Unit = {},
@@ -1071,6 +1110,7 @@ private fun DealsSection(
                         deal = deal,
                         compact = compact,
                         onOpen = { onOpen(deal) },
+                        onLongPress = { onLongPress(deal) },
                         onAddToCalendar = { onAddToCalendar(deal) },
                     )
                 }

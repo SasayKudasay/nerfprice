@@ -10,7 +10,7 @@ NerfPrice is an independent Android app (Kotlin + Jetpack Compose, Material 3) f
 
 The interface is available in **English and Russian**; choose **System / English / Русский** in Settings. English is the default for every system language other than Russian.
 
-Package: `dev.ars.egsfreebies` · App name: **NerfPrice** · Version: `1.7.0` (`versionCode 8`)
+Package: `dev.ars.egsfreebies` · App name: **NerfPrice** · Version: `1.8.0` (`versionCode 9`)
 
 > Screenshots below show the Russian UI; a complete English UI is available in the app.
 
@@ -43,14 +43,14 @@ The ready-to-install APK is published on the **[Releases](../../releases/latest)
 
 | | |
 | --- | --- |
-| File | `NerfPrice.apk` (release `v1.7.0`) |
-| Size | 8,548,726 bytes (8.2 MB) |
-| SHA-256 | `8748b8f54bc5ddfe24772ebae8ffe65a0ce059aa84ccd3480cd2cd1871d4b1ed` |
+| File | `NerfPrice.apk` (release `v1.8.0`) |
+| Size | 8,552,298 bytes (8.2 MB) |
+| SHA-256 | `4973e39bc6c16ec7e7e99cadff7fd4e2ddcba7b2a29910542db6893a0cda5fdc` |
 | Minimum Android | Android 8.0 (API 26) |
 | Target Android | Android 15 (API 35) |
 | Signature | Release key `NerfPrice` (RSA 4096, APK Signature Scheme v2, non-debuggable) |
 
-The single asset name `NerfPrice.apk` is also used by the built-in updater. Release sizes and SHA-256 values refer to the build of December 27, 2026; after rebuilding locally, verify the new APK with `sha256sum NerfPrice.apk`.
+The single asset name `NerfPrice.apk` is also used by the built-in updater. Release sizes and SHA-256 values refer to the build of December 30, 2026; after rebuilding locally, verify the new APK with `sha256sum NerfPrice.apk`.
 
 ### Installation
 
@@ -63,6 +63,12 @@ The single asset name `NerfPrice.apk` is also used by the built-in updater. Rele
    ```
 
 No account, login, API key, or third-party store credentials are required: NerfPrice reads publicly available storefront pages and APIs.
+
+## What's new in 1.8.0
+
+- **Share giveaways and discounts**: long-press any giveaway or discount card in all five stores — in regular, compact, or calendar view — to open a share panel. Tap **Share** to send the title, store, price or discount, and link through Android's share sheet.
+- **English and Russian sharing**: the share panel, share-sheet title, shared text, and error message follow the selected app language.
+- Everything from 1.7.0 is included: full English and Russian localization, the language picker in Settings, deadlines and reminders, filters, calendar integration, five stores, the widget, and in-app updates via GitHub Releases.
 
 ## What's new in 1.7.0
 
@@ -83,6 +89,7 @@ No account, login, API key, or third-party store credentials are required: NerfP
 - Each store has its own accent color, section counters, and cover art. Future giveaways can be added to the phone's calendar through the standard `ACTION_INSERT` intent without calendar permissions.
 - **Deadlines**: active Epic Games and Prime Gaming giveaways and Epic Games / Steam discounts show their end date and a countdown when the store reports one. Deadlines turning red mean less than 2 hours remain. Deadlines and calendar buttons stay visible in compact mode.
 - **Show more**: discount lists for Epic Games, Steam, and GOG start with 30 items and load the next page on demand for the current store; new items are appended to the end. Humble Bundle has no pagination because its storefront does not return further pages.
+- **Sharing**: long-press any giveaway or discount card to open a share panel and send the offer through the Android share sheet.
 
 ### Region and currency
 
@@ -163,8 +170,8 @@ cd nerfprice
 
 `build.sh` runs `assembleRelease` (via `./gradlew`, or a local toolchain at `~/opencode-android/.toolchain` when present) and copies the result to the project root:
 
-- with `keystore.properties` — signed `NerfPrice-<version>.apk` (currently `NerfPrice-1.7.0.apk`);
-- without it — unsigned `NerfPrice-<version>-unsigned.apk` (`NerfPrice-1.7.0-unsigned.apk`), which you can sign with your own key using `apksigner`.
+- with `keystore.properties` — signed `NerfPrice-<version>.apk` (currently `NerfPrice-1.8.0.apk`);
+- without it — unsigned `NerfPrice-<version>-unsigned.apk` (`NerfPrice-1.8.0-unsigned.apk`), which you can sign with your own key using `apksigner`.
 
 Override paths with `ANDROID_TOOLCHAIN`, `JAVA_HOME`, `ANDROID_HOME`, or `GRADLE_BIN`; `local.properties` with `sdk.dir` is created automatically. Without `build.sh`, run `./gradlew assembleRelease`.
 
@@ -197,7 +204,7 @@ app/src/main/java/dev/ars/egsfreebies/
 ├── notifications/               # Deadlines (24 h / 2 h), scheduler, worker, notification channels
 ├── widget/                      # 4×2 home-screen widget and refresh worker
 ├── update/                      # GitHub Releases API, release-notes parser, downloader, installer
-└── ui/                          # Compose screens, cards, settings, theme, images, link opener, calendar, launcher icons
+└── ui/                          # Compose screens, cards, settings, theme, images, link opener, calendar, sharing, launcher icons
 app/src/main/res/
 ├── values/strings.xml           # English (default) strings and plurals
 ├── values-ru/strings.xml        # Russian strings and plurals

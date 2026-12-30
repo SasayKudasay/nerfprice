@@ -182,6 +182,12 @@
     <string name="snackbar_open_link_error">Could not open the link. Make sure a browser is installed.</string>
     <string name="snackbar_open_store_error">Could not open %1$s. Make sure a browser is installed.</string>
     <string name="snackbar_open_calendar_error">Could not open the calendar. Make sure a calendar app is installed.</string>
+    <string name="share_sheet_title">Share this offer</string>
+    <string name="share_action">Share</string>
+    <string name="share_chooser_title">Share with</string>
+    <string name="share_error">Could not open the share sheet.</string>
+    <string name="share_text_freebie">%1$s — free on %2$s: %3$s</string>
+    <string name="share_text_deal">%1$s — %2$d%% off on %3$s: %4$s</string>
     <string name="store_subtitle_fallback">Giveaways and discounts from five stores</string>
 
     <!-- Section copy -->
